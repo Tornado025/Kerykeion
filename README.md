@@ -8,7 +8,7 @@ The planned final scope is **40 genes**; the panel is deferred. Historical expan
 
 ## Predicting the next change
 
-The primary prediction target is **when the next observed classification-group change occurs**, at monthly resolution. Predictions use a six-month discrete survival model with historical features and past-only calibration. The main Predictions and Model checks pages now show this target. Earlier fixed-window endpoint experiments remain available separately. See [timing model](docs/TIMING_MODEL.md) and [measured results](reports/timing/RESULTS.md). Ranking sooner changes improved; reliable exact-month prediction has not been established.
+The primary prediction target is **when the next observed classification-group change occurs**, at monthly resolution. Predictions use a six-month discrete survival model with historical features and past-only calibration. Each variant page shows its forecast inline (with earlier forecasts and what happened), gene lists can sort by chance of change, the Review queue ranks variants across genes, and Model checks reports accuracy. Earlier fixed-window endpoint experiments remain available separately. See [timing model](docs/TIMING_MODEL.md) and [measured results](reports/timing/RESULTS.md). Ranking sooner changes improved; reliable exact-month prediction has not been established.
 
 ## Stack
 
@@ -175,4 +175,4 @@ immutable feature vectors per run rather than duplicating inputs for every score
 
 ## Email and password accounts
 
-The app now requires an email/password session. Password reset uses a six-digit email OTP delivered by SendGrid. Configure `SENDGRID_API_KEY` and `SENDGRID_FROM_EMAIL` in the ignored local `.env`, apply migrations, rebuild the frontend, and restart the API. See [authentication setup](docs/AUTHENTICATION.md) for configuration and verification.
+The app now requires an email/password session. Password reset uses a six-digit email OTP delivered over SMTP (for example Gmail with an app password) or by SendGrid. Configure either `SMTP_HOST`, `SMTP_USER` and `SMTP_PASSWORD`, or `SENDGRID_API_KEY` and `SENDGRID_FROM_EMAIL`, in the ignored local `.env`, apply migrations, rebuild the frontend, and restart the API. See [authentication setup](docs/AUTHENTICATION.md) for configuration and verification.

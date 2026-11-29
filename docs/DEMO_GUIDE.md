@@ -1,6 +1,6 @@
 # Kerykeion evaluator walkthrough
 
-For the current main prediction flow, open Predictions at November 2026. Choose a gene, current classification and 1-, 3- or 6-month probability window. Expand a forecast to see the monthly first-change distribution and the chance of no change within six months. The displayed waiting time is conditional on a change occurring within six months; it is not a promised date. Open Model checks to compare sooner-change ranking with timing error. The latter has barely improved over the baseline. The older fixed-window flow described below is retained under Earlier experiments.
+For the current prediction flow, open any variant at a month from May 2026 onwards: the forecast card under its name shows the chance of a change within 1, 3 and 6 months, the monthly first-change distribution, its rank, and earlier forecasts with what actually happened (try variation 267716). On a gene page, sort by “Most likely to change next”. The Review queue ranks variants across genes by gene, current classification and 1-, 3- or 6-month window. The displayed waiting time is conditional on a change occurring within six months; it is not a promised date. Open Model checks to compare sooner-change ranking with timing error. The latter has barely improved over the baseline. The older fixed-window flow described below is retained as the Earlier experiment pages, linked from Model checks (`/earlier-predictions.html`, `/earlier-checks.html`).
 
 
 Start Docker Desktop, then run `scripts/start_demo.sh` from the repository.
@@ -16,7 +16,7 @@ volumes; stopping the application does not remove the imported archives.
 3. Expand submitted evidence to read the historical MongoDB document. Inspect
    submission connections to see Neo4j organisation/assertion relationships.
    These connections represent provenance, not a three-dimensional molecule.
-4. Open Predictions and choose a later starting month. Select 1 or 3 months ahead,
+4. Open Earlier experiment: predicted variants (linked from Model checks) and choose a later starting month. Select 1 or 3 months ahead,
    then filter by gene and current classification. The top percentage is taken
    within that filtered group, not within the original all-gene shortlist.
 5. Expand “Inputs used for this prediction”. These are the archived feature values
@@ -26,7 +26,7 @@ volumes; stopping the application does not remove the imported archives.
    For the latest November 2026 origin, later outcomes are unknown and stay unknown.
    A low priority does not mean clinically benign, and a high priority does not
    mean pathogenic or an independently calibrated probability.
-7. Open Prediction checks. Compare the fixed logistic and boosted methods using
+7. Open Earlier experiment: results. Compare the fixed logistic and boosted methods using
    one snapshot versus earlier history. Each row identifies its starting month
    and horizon. Expand full-history results for the mean across evaluable months.
    Use `reports/RESULTS.md` for measured differences and uncertainty; do not infer

@@ -1,6 +1,6 @@
 # Authentication
 
-Kerykeion uses email/password accounts, server-side sessions, and email OTPs for forgotten passwords. SendGrid delivers the email; the application creates, expires and checks the OTP. Twilio SMS Verify and phone numbers are not used.
+Kerykeion uses email/password accounts, server-side sessions, and email OTPs for forgotten passwords. SMTP (any provider, for example Gmail with an app password) or SendGrid delivers the email; the application creates, expires and checks the OTP. Twilio SMS Verify and phone numbers are not used.
 
 ## Setup
 
@@ -17,11 +17,13 @@ Kerykeion uses email/password accounts, server-side sessions, and email OTPs for
    ```
 
    Generate the application secret once with `.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(48))'`. The initial implementation created a random secret in the local `.env` if that file did not already exist; keep that value. The two SendGrid fields are intentionally blank until configured. Never put these settings in Vite variables or frontend code.
-3. In SendGrid, create a Restricted Access API key with **Mail Send → Full Access**. Verify the sender email through Single Sender Verification or authenticate its domain. Set `SENDGRID_FROM_EMAIL` to an address covered by that verification.
+3. Choose one email provider.
+   - **SMTP (for example Gmail):** set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER=<the Gmail address>` and `SMTP_PASSWORD=<a 16-character app password>`. Create the app password at myaccount.google.com/apppasswords; it needs 2-Step Verification on the account. `SMTP_FROM_EMAIL` defaults to `SMTP_USER`. Port 465 uses implicit TLS; other ports use STARTTLS. When `SMTP_HOST` is set, SMTP is used and the SendGrid fields are ignored.
+   - **SendGrid:** create a Restricted Access API key with **Mail Send → Full Access**. Verify the sender email through Single Sender Verification or authenticate its domain. Set `SENDGRID_FROM_EMAIL` to an address covered by that verification.
 4. Build the frontend with `npm --prefix frontend run build`, then restart the FastAPI process. The UI uses the same origin as the API, or Vite's existing `/api` proxy.
 5. For a public HTTPS deployment, set `AUTH_COOKIE_SECURE=true` and list the exact public origins in `AUTH_ALLOWED_ORIGINS`. Configure proxy IP handling for the actual deployment rather than accepting arbitrary forwarded IP headers.
 
-The optional `AUTH_ENABLED=false` setting bypasses the login requirement for a trusted local demo only. Authentication is enabled by default. Database failures fail closed. A missing SendGrid configuration disables password-reset requests with a setup message; signup and login remain available.
+The optional `AUTH_ENABLED=false` setting bypasses the login requirement for a trusted local demo only. Authentication is enabled by default. Database failures fail closed. A missing email configuration (neither complete SMTP nor SendGrid settings) disables password-reset requests with a setup message; signup and login remain available.
 
 ## User flow
 

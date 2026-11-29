@@ -5,7 +5,10 @@ import logging
 import os
 import re
 import secrets
+import smtplib
+import ssl
 import uuid
+from email.message import EmailMessage
 from datetime import timedelta
 from urllib.parse import urlsplit
 
@@ -199,7 +202,54 @@ def logout(request: Request, response: Response):
     response.headers['Cache-Control'] = 'no-store'
 
 
+RESET_SUBJECT = 'Your Kerykeion password reset code'
+
+
+def reset_body(code):
+    return f'Your password reset code is {code}.\n\nIt expires in 10 minutes and can only be used once. If you did not request a password reset, you can ignore this email.'
+
+
+def mail_configured():
+    """SMTP (any provider, e.g. Gmail with an app password) wins when SMTP_HOST is set."""
+    if os.getenv('SMTP_HOST'):
+        return bool(os.getenv('SMTP_USER') and os.getenv('SMTP_PASSWORD') and (os.getenv('SMTP_FROM_EMAIL') or os.getenv('SMTP_USER')))
+    return bool(os.getenv('SENDGRID_API_KEY') and os.getenv('SENDGRID_FROM_EMAIL'))
+
+
+def send_smtp_email(email, code):
+    # Never include the password, recipient or OTP in logs or exception messages.
+    port = int(os.getenv('SMTP_PORT', '587'))
+    message = EmailMessage()
+    message['Subject'] = RESET_SUBJECT
+    message['From'] = f"Kerykeion <{os.getenv('SMTP_FROM_EMAIL') or os.environ['SMTP_USER']}>"
+    message['To'] = email
+    message.set_content(reset_body(code))
+    context = ssl.create_default_context()
+    try:
+        if port == 465:
+            server = smtplib.SMTP_SSL(os.environ['SMTP_HOST'], port, timeout=15, context=context)
+        else:
+            server = smtplib.SMTP(os.environ['SMTP_HOST'], port, timeout=15)
+        with server:
+            if port != 465:
+                server.starttls(context=context)
+            server.login(os.environ['SMTP_USER'], os.environ['SMTP_PASSWORD'])
+            server.send_message(message)
+        mail_log.info('SMTP server accepted password-reset email.')
+    except smtplib.SMTPAuthenticationError:
+        mail_log.error('SMTP rejected password-reset email (reason=invalid_credentials).')
+        raise RuntimeError('Email delivery unavailable') from None
+    except smtplib.SMTPException as e:
+        mail_log.error('SMTP rejected password-reset email (reason=%s).', type(e).__name__)
+        raise RuntimeError('Email delivery unavailable') from None
+    except (OSError, KeyError, ValueError):
+        mail_log.error('SMTP password-reset request failed at the network/configuration layer.')
+        raise RuntimeError('Email delivery unavailable') from None
+
+
 def send_reset_email(email, code):
+    if os.getenv('SMTP_HOST'):
+        return send_smtp_email(email, code)
     # Never include the API key, recipient or OTP in logs or exception messages.
     try:
         with httpx.Client(timeout=15, follow_redirects=False) as client:
@@ -207,8 +257,8 @@ def send_reset_email(email, code):
                 headers={'Authorization': 'Bearer ' + os.environ['SENDGRID_API_KEY']},
                 json={'personalizations': [{'to': [{'email': email}]}],
                       'from': {'email': os.environ['SENDGRID_FROM_EMAIL'], 'name': 'Kerykeion'},
-                      'subject': 'Your Kerykeion password reset code',
-                      'content': [{'type': 'text/plain', 'value': f'Your password reset code is {code}.\n\nIt expires in 10 minutes and can only be used once. If you did not request a password reset, you can ignore this email.'}],
+                      'subject': RESET_SUBJECT,
+                      'content': [{'type': 'text/plain', 'value': reset_body(code)}],
                       'tracking_settings': {'click_tracking': {'enable': False}, 'open_tracking': {'enable': False}}})
         if result.status_code == 202:
             mail_log.info('SendGrid accepted password-reset email (HTTP 202, message_id=%s).',
@@ -247,7 +297,7 @@ def forgot_password(data: EmailInput, request: Request, tasks: BackgroundTasks):
     check_origin(request)
     rate_limit(request, 'reset-send', data.email, 3, 900)
     rate_limit(request, 'reset-cooldown', data.email, 1, 60)
-    if not os.getenv('SENDGRID_API_KEY') or not os.getenv('SENDGRID_FROM_EMAIL') or len(os.getenv('AUTH_SECRET', '')) < 32:
+    if not mail_configured() or len(os.getenv('AUTH_SECRET', '')) < 32:
         raise HTTPException(503, 'Password reset email is not configured. Contact the administrator.')
     with connect() as conn:
         user = conn.execute('SELECT user_id FROM app_user WHERE email=%s AND NOT disabled FOR UPDATE', (data.email,)).fetchone()

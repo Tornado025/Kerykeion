@@ -25,7 +25,7 @@ it('keeps the release selector mounted and future release links usable while swi
  vi.stubGlobal('fetch',vi.fn(async(url:string)=>{
   if(url==='/api/releases')return json(releases);
   if(url.includes('/provenance'))return json([]);
-  if(url.includes('/timing?'))return json(null);
+  if(url.includes('/outlook'))return json({release:releases[0],forecast:null,history:[],available:[]});
   if(url.includes('release=2'))return new Promise<Response>(()=>{});
   return json({variant:{variant_id:7,gene_symbol:'BRCA1',variant_name:'Historical variant'},assertions:[],events:[],predictions:[],states:[{release_id:1,label:'2025-01',aggregate_class:'V',review_stars:0}],validation:null});
  }));
@@ -106,7 +106,7 @@ it('explains that a no-change audit run has no meaningful priority ordering',asy
  vi.stubGlobal('fetch',vi.fn(async(url:string)=>json(url==='/api/releases'?releases:url==='/api/models?compact=true'?[model]:{model,predictions:[],total:10,budget_count:1})));
  render(<MemoryRouter initialEntries={['/endpoint-predictions.html?model=1']}><App/></MemoryRouter>);
  expect(await screen.findByText(/Every score in this baseline is zero/)).toBeInTheDocument();
- expect(screen.getByText('Which variants might change next?')).toBeVisible();
+ expect(screen.getByText('Earlier experiment: will the classification differ?')).toBeVisible();
  fireEvent.click(screen.getByText('Technical details and comparison methods'));
  expect(screen.getByText('None — fixed comparison rule')).toBeVisible();
  expect(screen.getByRole('button',{name:'View historical release'})).toBeVisible();
@@ -114,7 +114,7 @@ it('explains that a no-change audit run has no meaningful priority ordering',asy
 it('explains model inputs, the target and evaluation metrics on the models page',async()=>{
  vi.stubGlobal('fetch',vi.fn(async(url:string)=>json(url==='/api/releases'?releases:url==='/api/experiments/summary'?{results:[]}:[])));
  render(<MemoryRouter initialEntries={['/endpoint-checks.html']}><App/></MemoryRouter>);
- expect(screen.getByText('Are the predictions working?')).toBeVisible();
+ expect(screen.getByText('Earlier experiment: were the yes/no predictions useful?')).toBeVisible();
  expect(screen.getByText('What are we building?')).toBeVisible();
  expect(screen.getByText(/We have not established a reliable winner yet/)).toBeVisible();
  expect(screen.getByText('Predict the next month.')).toBeVisible();
@@ -184,4 +184,52 @@ it('pages timing results and resets the page when filters change',async()=>{
  expect(screen.getByText('101–105 of 105')).toBeVisible();
  fireEvent.change(screen.getByLabelText('Gene'),{target:{value:'BRCA1'}});
  await waitFor(()=>expect(calls.some(x=>x.includes('gene=BRCA1')&&x.includes('offset=0'))).toBe(true));
+});
+
+const timingReleases=[{release_id:17,label:'2026-05',provenance:'clinvar_archive'},{release_id:18,label:'2026-06',provenance:'clinvar_archive'}];
+const variantDetail={variant:{variant_id:7,gene_symbol:'TP53',variant_name:'Forecast variant'},assertions:[],events:[],predictions:[],states:[{release_id:18,label:'2026-06',aggregate_class:'P',review_stars:1}],validation:null};
+const forecastAt=(id:number,label:string,cls:string,outcome:object)=>({origin_release_id:id,label,method:'boosted_hazard',starting_class:cls,event_probabilities:[.01,.02,.01,.005,.005,.005],cumulative_probabilities:[.01,.03,.04,.045,.05,.055],expected_month_if_change:2.4,median_month:null,priority_rank:12,population:1000,outcome});
+it('shows the forecast inline on the variant page, with earlier forecasts and their outcomes',async()=>{
+ const outlook={release:timingReleases[1],forecast:forecastAt(18,'2026-06','P',{status:'open',observed_months:0}),history:[forecastAt(17,'2026-05','C',{status:'changed',month:1,release_id:18,from_class:'C',to_class:'P',observed_months:1}),forecastAt(18,'2026-06','P',{status:'open',observed_months:0})],available:[{release_id:17,label:'2026-05'},{release_id:18,label:'2026-06'}]};
+ vi.stubGlobal('fetch',vi.fn(async(url:string)=>json(url==='/api/releases'?timingReleases:url.includes('/outlook')?outlook:url.includes('/provenance')?[]:variantDetail)));
+ render(<MemoryRouter initialEntries={['/variant.html?id=7']}><App/></MemoryRouter>);
+ expect(await screen.findByText('Chance of a classification change')).toBeVisible();
+ expect(screen.getByText('within the next 3 months').parentElement).toHaveTextContent('4.0%within the next 3 months');
+ expect(screen.getByText(/Ranked 12 of 1,000 variants this month by 3-month chance \(top 2%\)/)).toBeVisible();
+ expect(screen.getByRole('img',{name:/Chance of the first change in each of the next six months/})).toBeVisible();
+ fireEvent.click(screen.getByText(/Earlier forecasts and what happened/));
+ expect(screen.getByText('Changed in month 1 (June 2026): Conflicting to Pathogenic group')).toBeVisible();
+ expect(screen.queryByText('Next-change timing')).not.toBeInTheDocument();
+});
+it('explains a month without a forecast and links to forecast months instead of another page',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async(url:string)=>json(url==='/api/releases'?releases:url.includes('/outlook')?{release:releases[0],forecast:null,history:[],available:[{release_id:17,label:'2026-05'}]}:url.includes('/provenance')?[]:{...variantDetail,states:[]})));
+ render(<MemoryRouter initialEntries={['/variant.html?id=7&release=1']}><App/></MemoryRouter>);
+ expect(await screen.findByText(/No forecast for January 2025/)).toBeVisible();
+ expect(screen.getByRole('link',{name:'May 2026'})).toHaveAttribute('href','/variant.html?id=7&release=17');
+});
+it('shows each variant\'s 3-month chance on the gene list and can sort by it',async()=>{
+ const calls:string[]=[];
+ vi.stubGlobal('fetch',vi.fn(async(url:string)=>{calls.push(url);return json(url==='/api/releases'?timingReleases:{release:timingReleases[1],total:1,sort:'recent',forecast_available:true,variants:[{variant_id:5,variant_name:'Listed variant',aggregate_class:'V',submitter_count:2,change_3m:.0312}]});}));
+ render(<MemoryRouter initialEntries={['/gene.html?symbol=TP53']}><App/></MemoryRouter>);
+ expect(await screen.findByText('3.1% chance of a change within 3 months')).toBeVisible();
+ fireEvent.change(screen.getByLabelText('Sort variants'),{target:{value:'chance'}});
+ await waitFor(()=>expect(calls.some(x=>x.includes('sort=chance'))).toBe(true));
+});
+it('shows measured held-out results on Model checks',async()=>{
+ const h=(months:number,recall:number)=>({months,events:10,recall_top5:recall,average_precision:.02,coverage:1});
+ const row=(origin:number,method:string,c:number|null,recall:number,follow:number)=>({origin,method,metrics:{population:40000,observed_events:200,censored:39800,concordance:c,horizons:Array.from({length:follow},(_,i)=>h(i+1,recall))}});
+ const summary={ready:true,selected:'boosted_hazard',selection:{development_origins:[8,10,11]},comparisons:[],holdout:[row(17,'constant_hazard',.5,.05,6),row(17,'class_hazard',.7,.2,6),row(17,'boosted_hazard',.86,.42,6),row(22,'constant_hazard',null,0,1),row(22,'class_hazard',null,0,1),row(22,'boosted_hazard',null,0,1)]};
+ vi.stubGlobal('fetch',vi.fn(async(url:string)=>json(url==='/api/releases'?releases:summary)));
+ render(<MemoryRouter initialEntries={['/model-checks.html']}><App/></MemoryRouter>);
+ expect(await screen.findByText('Measured results on later months')).toBeVisible();
+ expect(screen.getByText('42.0%')).toBeVisible();
+ expect(screen.getByText('86.0% / 70.0%')).toBeVisible();
+ expect(screen.getByText('Too little follow-up')).toBeVisible();
+ expect(screen.getByText('Needs 3 months of follow-up')).toBeVisible();
+});
+it('redirects the old page addresses to the renamed pages',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async(url:string)=>json(url==='/api/releases'?releases:{ready:false,comparisons:[]})));
+ render(<MemoryRouter initialEntries={['/benchmark.html']}><App/></MemoryRouter>);
+ expect(await screen.findByText('How well do we predict the next change?')).toBeVisible();
+ expect(screen.getByRole('link',{name:'Model checks'})).toHaveAttribute('aria-current','page');
 });

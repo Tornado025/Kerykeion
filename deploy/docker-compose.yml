@@ -1,0 +1,115 @@
+# Production stack. The app publishes the web port; databases publish on the
+# VM's loopback only (reach them over an SSH tunnel, never the public IP). All state is bind-mounted under DATA_DIR.
+# Run from this directory: docker compose up -d --build
+name: kerykeion
+
+x-db-env: &db-env
+  DATABASE_URL: postgresql://kerykeion:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/kerykeion
+  MONGO_URI: mongodb://mongo:27017
+  MONGO_DB: kerykeion
+  NEO4J_URI: bolt://neo4j:7687
+  NEO4J_USER: neo4j
+  NEO4J_PASSWORD: ${NEO4J_PASSWORD:?set NEO4J_PASSWORD}
+
+services:
+  app:
+    build: {context: .., dockerfile: Dockerfile}
+    image: kerykeion-app:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      <<: *db-env
+      # Caddy on the host reaches the container via this network's gateway.
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-172.31.116.1}
+    ports: ["${APP_BIND:-127.0.0.1}:${APP_PORT:-11601}:8000"]
+    volumes:
+      - ${DATA_DIR:-./volumes}/artifacts:/app/artifacts
+      - ${DATA_DIR:-./volumes}/data:/app/data
+    depends_on:
+      postgres: {condition: service_healthy}
+      mongo: {condition: service_healthy}
+      neo4j: {condition: service_healthy}
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # One-off maintenance jobs (projection replay, imports, training), kept out
+  # of the web container's memory limit:
+  #   docker compose run --rm worker python -m scripts.reconcile --consumer both
+  worker:
+    image: kerykeion-app:latest
+    profiles: ["tools"]
+    env_file: .env
+    environment: *db-env
+    volumes:
+      - ${DATA_DIR:-./volumes}/artifacts:/app/artifacts
+      - ${DATA_DIR:-./volumes}/data:/app/data
+    depends_on:
+      postgres: {condition: service_healthy}
+    mem_limit: ${WORKER_MEM_LIMIT:-2560m}
+    command: ["python", "-m", "backend.cli", "health"]
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    mem_limit: 768m
+    shm_size: 128m
+    ports: ["127.0.0.1:${PG_PORT:-11602}:5432"]
+    environment:
+      POSTGRES_DB: kerykeion
+      POSTGRES_USER: kerykeion
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ${DATA_DIR:-./volumes}/postgres:/var/lib/postgresql/data
+      - ${BACKUP_DIR:-./backups}:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kerykeion -d kerykeion"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    # 512m was OOM-killed during projection replay (cache 0.25 GiB + overhead).
+    mem_limit: 1g
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    ports: ["127.0.0.1:${MONGO_PORT:-11603}:27017"]
+    volumes: ["${DATA_DIR:-./volumes}/mongo:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  neo4j:
+    image: neo4j:5-community
+    restart: unless-stopped
+    # Heap + page cache + JVM overhead; 768m was OOM-killed during replay.
+    mem_limit: 1g
+    ports: ["127.0.0.1:${NEO4J_HTTP_PORT:-11604}:7474", "127.0.0.1:${NEO4J_BOLT_PORT:-11605}:7687"]
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD}
+      # Not NEO4J_-prefixed: Neo4j parses those as config settings.
+      HEALTHCHECK_PASSWORD: ${NEO4J_PASSWORD}
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 384m
+      NEO4J_server_memory_pagecache_size: 128m
+      # Neo4j Browser reached over an SSH tunnel should offer the tunnelled bolt port.
+      NEO4J_server_bolt_advertised__address: localhost:${NEO4J_BOLT_PORT:-11605}
+    volumes: ["${DATA_DIR:-./volumes}/neo4j:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$$HEALTHCHECK_PASSWORD\" 'RETURN 1' >/dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+networks:
+  default:
+    ipam:
+      config: [{subnet: 172.31.116.0/24, gateway: 172.31.116.1}]
