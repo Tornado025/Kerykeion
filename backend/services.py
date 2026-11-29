@@ -39,7 +39,7 @@ def genes(rid=None):
         LEFT JOIN change_event e ON e.variant_id=s.variant_id AND e.to_release_id=%s GROUP BY g.gene_id ORDER BY g.gene_symbol""",(r['release_id'],r['release_id'])).fetchall()
         return dict(release=r,genes=rows)
 
-def variants(symbol,rid=None,search='',classification='',limit=80,offset=0):
+def variants(symbol,rid=None,search='',classification='',limit=80,offset=0,sort='recent'):
     with connect() as c:
         r=selected_release(c,rid)
         clauses=['s.release_id=%s','g.gene_symbol=%s'];args=[r['release_id'],symbol.upper()]
@@ -47,10 +47,15 @@ def variants(symbol,rid=None,search='',classification='',limit=80,offset=0):
         if classification:clauses.append('s.aggregate_class=%s');args.append(classification)
         where=' AND '.join(clauses)
         count=c.execute(f'SELECT count(*) n FROM variant v JOIN gene g USING(gene_id) JOIN variant_state s USING(variant_id) WHERE {where}',args).fetchone()['n']
-        rows=c.execute(f'''SELECT v.*,s.*,g.gene_symbol,e.change_type,e.from_class,e.to_class FROM variant v JOIN gene g USING(gene_id)
+        run=latest_timing_run(c,r['release_id'])
+        # Both orders are fixed strings, never user input.
+        order='tf.change_3m DESC NULLS LAST,v.variant_id' if sort=='chance' and run else "(e.change_type='semantic') DESC NULLS LAST,v.variant_id"
+        rows=c.execute(f'''SELECT v.*,s.*,g.gene_symbol,e.change_type,e.from_class,e.to_class,tf.change_3m FROM variant v JOIN gene g USING(gene_id)
         JOIN variant_state s USING(variant_id) LEFT JOIN event_details e ON e.variant_id=v.variant_id AND e.to_release_id=s.release_id
-        WHERE {where} ORDER BY (e.change_type='semantic') DESC NULLS LAST,v.variant_id LIMIT %s OFFSET %s''',args+[limit,offset]).fetchall()
-        return dict(release=r,variants=rows,total=count,limit=limit,offset=offset)
+        LEFT JOIN LATERAL (SELECT (f.cumulative_probabilities->>2)::double precision AS change_3m FROM timing_forecast f
+          WHERE f.run_id=%s AND f.variant_id=v.variant_id) tf ON true
+        WHERE {where} ORDER BY {order} LIMIT %s OFFSET %s''',[run['run_id'] if run else None]+args+[limit,offset]).fetchall()
+        return dict(release=r,variants=rows,total=count,limit=limit,offset=offset,sort=sort if run else 'recent',forecast_available=bool(run))
 
 def variant_detail(vid,rid=None):
     with connect() as c:
@@ -227,3 +232,56 @@ def timing_summary():
 def variant_timing(variant_id,origin):
     with connect() as c:
         return c.execute('''SELECT f.*,r.origin_release_id,r.method,x.label FROM timing_forecast f JOIN timing_run r USING(run_id) JOIN release x ON x.release_id=r.origin_release_id WHERE f.variant_id=%s AND r.origin_release_id=%s ORDER BY r.run_id DESC LIMIT 1''',(variant_id,origin)).fetchone()
+
+
+def latest_timing_run(c,origin):
+    return c.execute('SELECT run_id FROM timing_run WHERE origin_release_id=%s ORDER BY run_id DESC LIMIT 1',(origin,)).fetchone()
+
+
+def first_change(states,origin,cutoff,limit=6):
+    """What happened after a forecast, using only releases up to the viewed cutoff.
+
+    Mirrors the timing target: the first later month whose group differs from the
+    origin's. A missing month censors follow-up; months past the cutoff are unknown.
+    """
+    start=states.get(origin)
+    if start is None:return dict(status='unknown',observed_months=0)
+    for k in range(1,limit+1):
+        rid=origin+k
+        if rid>cutoff:return dict(status='open',observed_months=k-1)
+        cls=states.get(rid)
+        if cls is None:return dict(status='censored',month=k,observed_months=k-1)
+        if cls!=start:return dict(status='changed',month=k,release_id=rid,from_class=start,to_class=cls,observed_months=k)
+    return dict(status='no_change',observed_months=limit)
+
+
+OUTLOOK_RUNS='''SELECT DISTINCT ON (t.origin_release_id) t.run_id,t.origin_release_id,x.label,t.method
+  FROM timing_run t JOIN release x ON x.release_id=t.origin_release_id ORDER BY t.origin_release_id,t.run_id DESC'''
+OUTLOOK_ROWS='''SELECT f.run_id,f.event_probabilities,f.cumulative_probabilities,f.expected_month_if_change,f.median_month,f.priority_rank,
+  (SELECT count(*) FROM timing_forecast z WHERE z.run_id=f.run_id) AS population
+  FROM timing_forecast f WHERE f.variant_id=%s AND f.run_id=ANY(%s)'''
+
+
+def variant_outlook(variant_id,rid=None):
+    """Timing forecasts for one variant, as visible from the selected release.
+
+    `forecast` is the forecast made at the selected month (None when no run exists
+    then); `history` lists forecasts made at or before it, each with its outcome so
+    far. Nothing after the selected release is revealed.
+    """
+    with connect() as c:
+        r=selected_release(c,rid);cutoff=r['release_id']
+        if not c.execute('SELECT 1 FROM variant WHERE variant_id=%s',(variant_id,)).fetchone():raise LookupError('Variant not found')
+        runs=c.execute(OUTLOOK_RUNS).fetchall()
+        visible=[t for t in runs if t['origin_release_id']<=cutoff]
+        rows=c.execute(OUTLOOK_ROWS,(variant_id,[t['run_id'] for t in visible])).fetchall() if visible else []
+        by_run={x['run_id']:x for x in rows}
+        states={s['release_id']:s['aggregate_class'] for s in c.execute('SELECT release_id,aggregate_class FROM variant_state WHERE variant_id=%s AND release_id<=%s',(variant_id,cutoff))}
+        history=[]
+        for t in visible:
+            f=by_run.get(t['run_id'])
+            if not f:continue
+            history.append(dict(origin_release_id=t['origin_release_id'],label=t['label'],method=t['method'],starting_class=states.get(t['origin_release_id']),
+              outcome=first_change(states,t['origin_release_id'],cutoff),**{k:v for k,v in f.items() if k!='run_id'}))
+        forecast=next((h for h in history if h['origin_release_id']==cutoff),None)
+        return dict(release=r,forecast=forecast,history=history,available=[dict(release_id=t['origin_release_id'],label=t['label']) for t in runs])

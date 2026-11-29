@@ -275,3 +275,16 @@ def test_timing_filters_and_first_event_forecast_api(database):
         response=client.get('/api/timing/forecasts.csv?origin=2&gene=BRCA1&budget=100')
         assert len(response.text.strip().splitlines())==3
         assert 'conditional_mean_month' in response.text
+
+
+def test_first_change_respects_the_viewed_cutoff_and_censoring():
+    from backend.services import first_change
+    states={10:'V',11:'V',12:'C',13:'C',15:'C'}
+    assert first_change(states,10,20)==dict(status='changed',month=2,release_id=12,from_class='V',to_class='C',observed_months=2)
+    # Viewing release 11 must not reveal the release-12 change.
+    assert first_change(states,10,11)==dict(status='open',observed_months=1)
+    assert first_change(states,10,10)==dict(status='open',observed_months=0)
+    # A missing month censors follow-up instead of counting as "no change".
+    assert first_change(states,12,20)==dict(status='censored',month=2,observed_months=1)
+    assert first_change({1:'B',2:'B',3:'B',4:'B',5:'B',6:'B',7:'B'},1,7)==dict(status='no_change',observed_months=6)
+    assert first_change(states,9,20)['status']=='unknown'

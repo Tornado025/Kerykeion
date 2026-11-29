@@ -34,7 +34,59 @@ def test_signup_validates_email_and_password():
     assert auth.NewAccount(email='  RESEARCHER@EXAMPLE.COM ', password=PASSWORD).email == EMAIL
 
 
+class FakeSMTP:
+    sent = []
+    def __init__(self, host, port, timeout=None, context=None):
+        self.host, self.port, self.tls, self.login_args = host, port, False, None
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+    def starttls(self, context=None): self.tls = True
+    def login(self, user, password):
+        if password != 'app-password': raise auth.smtplib.SMTPAuthenticationError(535, b'bad')
+        self.login_args = (user, password)
+    def send_message(self, message): FakeSMTP.sent.append((self, message))
+
+
+def smtp_env(monkeypatch, password='app-password'):
+    monkeypatch.setenv('SMTP_HOST', 'smtp.gmail.com')
+    monkeypatch.setenv('SMTP_PORT', '587')
+    monkeypatch.setenv('SMTP_USER', 'sender@gmail.com')
+    monkeypatch.setenv('SMTP_PASSWORD', password)
+    monkeypatch.delenv('SMTP_FROM_EMAIL', raising=False)
+    monkeypatch.setattr(auth.smtplib, 'SMTP', FakeSMTP)
+    FakeSMTP.sent = []
+
+
+def test_smtp_sends_over_starttls_from_the_login_account(monkeypatch):
+    smtp_env(monkeypatch)
+    monkeypatch.delenv('SENDGRID_API_KEY', raising=False)
+    assert auth.mail_configured()
+    auth.send_reset_email(EMAIL, '123456')
+    server, message = FakeSMTP.sent[0]
+    assert (server.host, server.port, server.tls) == ('smtp.gmail.com', 587, True)
+    assert server.login_args == ('sender@gmail.com', 'app-password')
+    assert message['To'] == EMAIL and message['From'] == 'Kerykeion <sender@gmail.com>'
+    assert '123456' in message.get_content()
+
+
+def test_smtp_failure_hides_password_and_code(monkeypatch, caplog):
+    smtp_env(monkeypatch, password='wrong-secret')
+    with pytest.raises(RuntimeError) as error:
+        auth.send_reset_email(EMAIL, '123456')
+    text = str(error.value) + caplog.text
+    assert 'wrong-secret' not in text and '123456' not in text and EMAIL not in text
+    assert FakeSMTP.sent == []
+
+
+def test_smtp_needs_user_and_password(monkeypatch):
+    monkeypatch.setenv('SMTP_HOST', 'smtp.gmail.com')
+    monkeypatch.delenv('SMTP_USER', raising=False)
+    monkeypatch.delenv('SMTP_PASSWORD', raising=False)
+    assert not auth.mail_configured()
+
+
 def test_sendgrid_request_uses_verified_sender_and_no_tracking(monkeypatch):
+    monkeypatch.delenv('SMTP_HOST', raising=False)
     monkeypatch.setenv('SENDGRID_API_KEY', 'fake-key')
     monkeypatch.setenv('SENDGRID_FROM_EMAIL', 'verified@example.com')
     seen = []

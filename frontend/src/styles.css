@@ -204,3 +204,26 @@ summary { min-height:44px; padding-block:12px; overflow-wrap:anywhere; }
 .password-strength ul { list-style:none; padding:0; margin:12px 0; display:grid; gap:8px; color:var(--grey); }
 .password-strength li>span:first-child { display:inline-block; width:22px; }
 .password-strength .requirement-met { color:#245d39; }
+
+/* Variant outlook: the timing forecast shown inline on the variant page. */
+.outlook{margin:24px 0 8px;padding:20px 0 4px;border-top:1px solid var(--grey-line)}
+.outlook-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.outlook-head h2{margin:0}
+.outlook-figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:16px 0}
+.outlook-figure strong{display:block;font-size:28px;font-weight:600;letter-spacing:-.01em}
+.outlook-figure span{color:var(--grey);font-size:14px}
+.outlook-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;height:120px;align-items:end;margin:8px 0 12px}
+.outlook-bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--grey)}
+.outlook-bar-fill{display:block;width:60%;max-width:40px;background:var(--blue);opacity:.75;border-radius:3px 3px 0 0}
+.outlook-bar-value{margin-bottom:4px}
+.outlook-bar-month{margin-top:6px;color:var(--black)}
+.outlook-history{margin-top:12px}
+.chance-line{font-size:13px;color:var(--blue);margin-top:2px}
+@media (max-width:600px){.outlook-figure strong{font-size:22px}.outlook-figures{gap:8px}}
+.outlook-bar-track{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0}
+
+.outlook-scale{margin:4px 0 0;font-size:12px;color:var(--grey)}
+.filter-row .search { flex:1 1 100%; }
+.filter-row { flex-wrap:wrap; row-gap:4px; }
+.outlook-bar-month { white-space:nowrap; }
+@media (max-width:600px){ .outlook-bar-month,.outlook-bar-value { font-size:11px; } }

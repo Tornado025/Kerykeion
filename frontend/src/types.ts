@@ -1,7 +1,10 @@
 export type Group = 'P'|'V'|'B'|'C'|'O';
 export interface Release {release_id:number;release_date:string;label:string;manifest_sha256:string;provenance:'clinvar_archive'|'synthetic_fixture';imported_at:string;stats:{variants:number;assertions:number;matched:number;mismatched:number;duplicate_rows:number;rejected:number;policy:string}}
 export interface Gene {gene_id:number;gene_symbol:string;description:string;variants:number;changed:number}
-export interface Variant {variant_id:number;gene_id:number;gene_symbol:string;variant_name:string;variant_type:string;chromosome:string;position:number;ref:string;alt:string;description?:string;aggregate_class:Group;review_stars:number;submitter_count:number;assertion_count:number;change_type?:string;from_class?:Group;to_class?:Group}
+export interface Variant {variant_id:number;gene_id:number;gene_symbol:string;variant_name:string;variant_type:string;chromosome:string;position:number;ref:string;alt:string;description?:string;aggregate_class:Group;review_stars:number;submitter_count:number;assertion_count:number;change_type?:string;from_class?:Group;to_class?:Group;change_3m?:number|null}
+export interface Outcome {status:'changed'|'no_change'|'censored'|'open'|'unknown';month?:number;release_id?:number;from_class?:Group;to_class?:Group;observed_months:number}
+export interface OutlookForecast {origin_release_id:number;label:string;method:string;starting_class:Group|null;event_probabilities:number[];cumulative_probabilities:number[];expected_month_if_change:number|null;median_month:number|null;priority_rank:number;population:number;outcome:Outcome}
+export interface Outlook {release:Release;forecast:OutlookForecast|null;history:OutlookForecast[];available:{release_id:number;label:string}[]}
 export interface State {variant_id:number;release_id:number;aggregate_class:Group;review_stars:number;submitter_count:number;assertion_count:number;label:string}
 export interface Assertion {scv_accession:string;submitter_id:string;submitter_name:string;version_no:number;class_code:Group;date_evaluated:string|null;first_release_id:number;last_release_id:number|null;status_label:string;review_stars:number}
 export interface Event {event_id:number;variant_id:number;from_release_id:number;to_release_id:number;change_type:string;from_class:Group;to_class:Group;label:string;gene_symbol?:string;variant_name?:string}

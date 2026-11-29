@@ -48,8 +48,10 @@ def releases():return services.releases()
 @app.get('/api/genes')
 def genes(release:int|None=Query(None,ge=1)):return services.genes(release)
 @app.get('/api/genes/{symbol}/variants')
-def variants(symbol:str,release:int|None=Query(None,ge=1),search:str=Query('',max_length=150),classification:str=Query('',pattern='^[PVBCO]?$'),limit:int=Query(80,ge=1,le=200),offset:int=Query(0,ge=0)):
-    return services.variants(symbol,release,search,classification,limit,offset)
+def variants(symbol:str,release:int|None=Query(None,ge=1),search:str=Query('',max_length=150),classification:str=Query('',pattern='^[PVBCO]?$'),limit:int=Query(80,ge=1,le=200),offset:int=Query(0,ge=0),sort:str=Query('recent',pattern='^(recent|chance)$')):
+    return services.variants(symbol,release,search,classification,limit,offset,sort)
+@app.get('/api/variants/{vid}/outlook')
+def variant_outlook(vid:int,release:int|None=Query(None,ge=1)):return services.variant_outlook(vid,release)
 @app.get('/api/variants/{vid}')
 def variant(vid:int,release:int|None=Query(None,ge=1)):return services.variant_detail(vid,release)
 @app.get('/api/variants/{vid}/provenance')
@@ -119,5 +121,5 @@ def home():
     return FileResponse(DIST/'index.html',headers={'Cache-Control':'no-cache'})
 @app.get('/{page}.html')
 def page(page:str):
-    if page not in ('gene','variant','audit','benchmark','releases','endpoint-predictions','endpoint-checks'):raise HTTPException(404)
+    if page not in ('gene','variant','review-queue','model-checks','releases','earlier-predictions','earlier-checks','audit','benchmark','endpoint-predictions','endpoint-checks'):raise HTTPException(404)
     return home()
