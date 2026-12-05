@@ -1,6 +1,6 @@
 # Project documentation
 
-**Start here for a paper, report or presentation:** [full project context](PROJECT_CONTEXT.md). It covers the question, background, data, splits, model, results, the app, deployment, and every known limit and gap, as of 29 November 2026. The "Demo checkpoint" section below is an older snapshot.
+**Start here for the paper:** [all-gene study](ALL_GENES.md): frozen methodology, development results and status as of 5 December 2026. For background on the three-gene system: [full project context](PROJECT_CONTEXT.md). It covers the question, background, data, splits, model, results, the app, deployment, and every known limit and gap, as of 29 November 2026. The "Demo checkpoint" section below is an older snapshot.
 
 The latest approved coursework deliverables are in [deliverables](deliverables/):
 
