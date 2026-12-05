@@ -1,4 +1,4 @@
-# All-gene study: results (5 December 2026)
+# All-gene study: results (6 December 2026)
 
 These are the final results of the all-gene run. They cover 4.6 million variants in 20,251 genes, tested on Jan–Sep 2026. The development genes (BRCA1, BRCA2, TP53 plus a random 10%) are excluded from every number here. Method: `docs/ALL_GENES.md`. Code: the scripts in this folder's parent.
 
@@ -36,6 +36,11 @@ These are the final results of the all-gene run. They cover 4.6 million variants
 - **Where it works and where it doesn't** (`breakdown.md`, `breakdown.json`): top-5% catch by starting label, review stars, number of submitters, consequence, variant type, gene size, and the best and worst of the 402 genes with 50+ changes.
   - Strongest on disputed variants: conflicting 39%, uncertain 34%, 5+ submitters 67%.
   - Weakest on changes to established pathogenic/benign labels (11–12%), on missense variants (21%), and on a few cancer genes (RUNX1, ABL1, ASXL1: 2–4%).
+- **What explains the misses** (`explain.json`; full write-up in `ANALYSIS.md`):
+  - 77% of changes are a variant becoming conflicting; 71% are triggered by a first submission from a lab.
+  - The hardest case is a single-submitter variant getting its first second opinion: 42% of changes, catch 20%.
+  - RUNX1 is expert-panel re-curation. ABL1 and ASXL1 are first dissenting calls from bulk labs.
+  - The top-5% list is 95% stable month to month.
 - **Monthly change rates** (`monthly_change_rates.json`): five months exceed 5× the median.
   - Feb 2023, Mar 2024 and Mar 2025: Invitae / Labcorp bulk re-submissions.
   - Oct 2026: Blueprint Genetics bulk re-submission.
@@ -50,6 +55,9 @@ These are the final results of the all-gene run. They cover 4.6 million variants
 - **Variant facts:** the rule decided in advance (add them only if both C-index and top-5% catch improve on development genes) said "no" with the flawed history features and "yes" after the fix (`feature_decision.json`).
 
 ## Files
+- `ANALYSIS.md`: interpretation, the miss analysis, what goes in the paper, and next steps. **Start here for the "so what".**
+- `PAPER_METHODS.md`: draft Methods section.
+- `VENUES.md`: conferences and journals, with deadlines as of December 2026.
 - `figures/`: Table 1 (`table1.csv`, `table1.md`) and Figures 1–5 as PNG and PDF.
   - Figure 1: study design. Figure 2: change curves by starting label. Figure 3: gain curve. Figure 4: feature removal and SHAP. Figure 5: unseen genes and C-index within each starting label.
   - Each figure also has its numbers in a `figN_values.json` file.

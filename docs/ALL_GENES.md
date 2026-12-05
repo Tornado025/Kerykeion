@@ -205,8 +205,11 @@ Jan–Sep 2026, 20,251 genes, development genes excluded; 95% intervals from a 2
 - [x] Final run: five methods over 2026 prediction months, unseen-gene folds, ablations, SHAP, bootstrap intervals.
 - [x] Table 1 and Figures 1–5 with draft captions (`research/allgenes/results/CAPTIONS.md`).
 - [x] Secondary analyses: bulk vs evidence-driven changes; where the model works and where it doesn't (`breakdown.md`).
-- [ ] Methods write-up for the paper.
-- [ ] Optional: check whether expert-panel reviews explain the weakest genes (RUNX1, ABL1, ASXL1).
+- [x] Methods write-up for the paper (`research/allgenes/results/PAPER_METHODS.md`).
+- [x] Weakest genes explained: RUNX1 is expert-panel re-curation; ABL1 and ASXL1 are first dissenting calls from bulk labs (`results/ANALYSIS.md`).
+- [x] Interpretation, paper content, venues and next steps (`results/ANALYSIS.md`, `results/VENUES.md`).
+- [ ] Write results and discussion; choose a venue (suggested: ACM BCB or AMIA about March 2027, then an ASHG abstract in June).
+- [ ] Optional robustness check: sampling rate 2.5% instead of 0.5%.
 - [ ] Add a few small genes to the app (same tables); retrain the app model.
 
 Code is in `research/allgenes/`. Data, intermediate files and reports live on the external SSD (`ALLGENES_DATA`, default `/Volumes/SamsungSSD/kerykeion-allgenes`) and are not committed.

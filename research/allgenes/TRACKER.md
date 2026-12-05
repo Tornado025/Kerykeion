@@ -21,6 +21,7 @@ Last updated: **Sun 6 Dec 2026** (all steps done)
 | 12 | Where it works and where it doesn't: catch rate by gene, gene size, starting label, review stars, number of submitters, variant type and consequence, and the bulk-relabelling months | ✅ Done | `results/breakdown.md`; bulk split in `results/bulk_split_1000.json` |
 | 13 | Captions and explanation of each figure | ✅ Done | `results/CAPTIONS.md` |
 | 14 | Update `docs/ALL_GENES.md` to the final method (6-month history, variant facts) | ✅ Done | New sections 2a (changes after freezing) and 8 (final results) |
+| 15 | Miss analysis, interpretation, methods draft, venues | ✅ Done | `results/ANALYSIS.md`, `PAPER_METHODS.md`, `VENUES.md`; code `explain.py` |
 
 ## Numbers so far
 - 4.6 million variants in 20,114 genes (December 2026)

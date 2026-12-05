@@ -88,5 +88,15 @@ Draft captions for the conference paper. Each caption is followed by what the fi
 - **Strongest on variants already in dispute.** Conflicting variants: 39% of changes caught. Uncertain variants: 34%. Variants with 5 or more submitters: 67%. Intronic or splice variants: 56%.
 - **Weaker on established labels.** Changes to pathogenic and benign labels are caught 11–12% of the time; the top of the list is mostly uncertain and conflicting variants.
 - **Weaker on missense variants:** 20.5%. These are 65% of all changes.
-- **Weakest on a few cancer genes.** RUNX1, ABL1 and ASXL1 are caught 2–4% of the time. These are myeloid-cancer genes; RUNX1 is curated by the ClinGen Myeloid Malignancy expert panel. Not checked yet, but expert-panel reviews would explain it: they aren't visible in the evidence beforehand.
+- **Weakest on a few genes, for two different reasons** (checked in `ANALYSIS.md`, section 4).
+  - RUNX1 (3%): 288 of its 295 changes are on variants that already had expert-panel review, revised by the panel itself. The model has learned that expert-panel variants almost never change.
+  - ABL1 and ASXL1 (2–4%): mostly single-submitter variants that a bulk lab disagreed with for the first time. Nothing in ClinVar announces that in advance.
 - **Across the 402 genes with at least 50 changes,** the median catch is 29%.
+
+## Supplementary: what kinds of change happen (`explain.json`, `ANALYSIS.md`)
+
+*What it shows.*
+- **77% of label changes are a variant becoming conflicting.** A new lab disagrees with the existing call. Definitive reclassifications are 11%.
+- **71% of changes are triggered by a lab submitting on the variant for the first time.**
+- **Conflicts between pathogenic and uncertain calls that resolve to pathogenic are caught 99% of the time.**
+- **The rare clinically weighty changes are the hardest.** Uncertain → pathogenic is caught 14% of the time; pathogenic → uncertain, 3%.
