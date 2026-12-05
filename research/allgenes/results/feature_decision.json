@@ -1,0 +1,24 @@
+{
+ "add_variant_facts": true,
+ "base": {
+  "method": "boosted 21",
+  "c_uno": 0.7081070813591421,
+  "auc_3m": 0.7137157041586608,
+  "lift_3m": 5.2644510193481615,
+  "recall_top5_3m": 0.2927438643129742,
+  "base_rate_3m": 0.0037846985974762837,
+  "events_3m": 12557,
+  "seconds": 27.7
+ },
+ "with_facts": {
+  "method": "boosted 21 + variant facts",
+  "c_uno": 0.811150720918962,
+  "auc_3m": 0.8111994913803832,
+  "lift_3m": 5.395349717982706,
+  "recall_top5_3m": 0.3098269386525778,
+  "base_rate_3m": 0.0037846985974762837,
+  "events_3m": 12557,
+  "seconds": 26.5
+ },
+ "rule": "Pre-declared rule: add the variant facts only if, on development data, they raise\n    BOTH the mean C-index and the mean top-5% catch of the 21-feature model."
+}

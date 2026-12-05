@@ -150,13 +150,13 @@ The paper validates a procedure; the deployed model is that procedure run on the
 
 The production model trains on all genes; the development exclusion applies only to evaluation.
 
-### Bringing all genes into the app (planned next)
+### The app stays a small-panel demo (decided 5 December 2026)
 
-Lab submissions (`assertion_version`) are already stored as half-open validity intervals. `variant_state` is currently one row per variant per month (897,000 rows for 41,000 variants), which would be about 220 million rows at all-gene scale. PostgreSQL can hold that, but storing states as intervals too (one row per unchanged stretch) would cut it to about 5–6 million, because most variants never change. Rough sizes with intervals:
-- variant states: about 5–6 million rows;
-- submission versions: about 7–9 million rows.
+The all-gene study is a research pipeline, not an app import. The app keeps its finalized table design and the three genes, plus a few small, recognisable disease genes to fill out the home page (chosen from the all-gene variant counts).
 
-Per-month feature JSON for every variant (about 220 million documents) is the part to avoid. Keep features for the latest prediction month only, and store forecasts for the latest run plus history for the top of the queue. Disk needed is roughly 30–60 GB including indexes and the MongoDB and Neo4j projections, which may need limiting to the evidence actually displayed. The server needs more disk before this import.
+Why not import every gene into the app: with the current design, every table stored per month would need about 350–450 GB. Measured per-row sizes on 5 December 2026: the three-gene app uses 4.3 GB in PostgreSQL, two thirds of it the old fixed-window experiment, plus 0.9 GB in MongoDB and 0.6 GB in Neo4j. A leaner all-gene design would need about 90 GB plus about 8–12 GB more server memory, but it requires table changes, which are out of scope.
+
+A few small genes totalling about 2,000–5,000 variants add well under 1 GB. The app model's gene flags (`gene_BRCA1` and so on) cover only the three genes. Adding genes therefore means retraining the app model, either with new flags or without gene flags. The development tests showed gene flags make no difference. Features are stored as JSON, so no table changes.
 
 ---
 
@@ -168,6 +168,6 @@ Per-month feature JSON for every variant (about 220 million documents) is the pa
 - [ ] Development test of consequence, variant type and condition count (fixed rule, Section 2).
 - [ ] Final run: five methods over 2026 prediction months, unseen-gene folds, ablations, SHAP, bootstrap intervals.
 - [ ] Table 1 and Figures 1–5 with captions; methods write-up.
-- [ ] Import all genes into the app (more server disk first).
+- [ ] Add a few small genes to the app (same tables); retrain the app model.
 
 Code is in `research/allgenes/`. Data, intermediate files and reports live on the external SSD (`ALLGENES_DATA`, default `/Volumes/SamsungSSD/kerykeion-allgenes`) and are not committed.
