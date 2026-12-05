@@ -1,0 +1,432 @@
+{
+ "starting_label": [
+  {
+   "group": "uncertain",
+   "variants_per_month": 2043996,
+   "changes_per_month": 6214.7,
+   "change_rate_3m": 0.00304,
+   "share_of_all_changes": 0.597,
+   "top5_catch": 0.338,
+   "share_of_top5": null,
+   "c_index": 0.759
+  },
+  {
+   "group": "benign",
+   "variants_per_month": 1199171,
+   "changes_per_month": 1813.4,
+   "change_rate_3m": 0.00151,
+   "share_of_all_changes": 0.174,
+   "top5_catch": 0.116,
+   "share_of_top5": null,
+   "c_index": 0.784
+  },
+  {
+   "group": "pathogenic",
+   "variants_per_month": 295126,
+   "changes_per_month": 1222.6,
+   "change_rate_3m": 0.00414,
+   "share_of_all_changes": 0.117,
+   "top5_catch": 0.109,
+   "share_of_top5": null,
+   "c_index": 0.741
+  },
+  {
+   "group": "conflicting",
+   "variants_per_month": 137729,
+   "changes_per_month": 1161.3,
+   "change_rate_3m": 0.00843,
+   "share_of_all_changes": 0.112,
+   "top5_catch": 0.394,
+   "share_of_top5": null,
+   "c_index": 0.706
+  }
+ ],
+ "review_stars": [
+  {
+   "group": "1",
+   "variants_per_month": 2994935,
+   "changes_per_month": 6674.1,
+   "change_rate_3m": 0.00223,
+   "share_of_all_changes": 0.641,
+   "top5_catch": 0.251,
+   "share_of_top5": null,
+   "c_index": 0.764
+  },
+  {
+   "group": "2",
+   "variants_per_month": 575715,
+   "changes_per_month": 3370.7,
+   "change_rate_3m": 0.00585,
+   "share_of_all_changes": 0.324,
+   "top5_catch": 0.346,
+   "share_of_top5": null,
+   "c_index": 0.768
+  },
+  {
+   "group": "0",
+   "variants_per_month": 92814,
+   "changes_per_month": 316.2,
+   "change_rate_3m": 0.00341,
+   "share_of_all_changes": 0.03,
+   "top5_catch": 0.18,
+   "share_of_top5": null,
+   "c_index": 0.693
+  },
+  {
+   "group": "3",
+   "variants_per_month": 12535,
+   "changes_per_month": 51.0,
+   "change_rate_3m": 0.00407,
+   "share_of_all_changes": 0.005,
+   "top5_catch": 0.124,
+   "share_of_top5": null,
+   "c_index": 0.656
+  },
+  {
+   "group": "4",
+   "variants_per_month": 24,
+   "changes_per_month": 0.0,
+   "change_rate_3m": 0.0,
+   "share_of_all_changes": 0.0,
+   "top5_catch": 0.0,
+   "share_of_top5": null,
+   "c_index": NaN
+  }
+ ],
+ "submitters": [
+  {
+   "group": "1",
+   "variants_per_month": 2890311,
+   "changes_per_month": 5299.7,
+   "change_rate_3m": 0.00183,
+   "share_of_all_changes": 0.509,
+   "top5_catch": 0.2,
+   "share_of_top5": null,
+   "c_index": 0.738
+  },
+  {
+   "group": "2-4",
+   "variants_per_month": 676737,
+   "changes_per_month": 4170.3,
+   "change_rate_3m": 0.00616,
+   "share_of_all_changes": 0.401,
+   "top5_catch": 0.292,
+   "share_of_top5": null,
+   "c_index": 0.72
+  },
+  {
+   "group": "5+",
+   "variants_per_month": 108975,
+   "changes_per_month": 942.0,
+   "change_rate_3m": 0.00864,
+   "share_of_all_changes": 0.09,
+   "top5_catch": 0.668,
+   "share_of_top5": null,
+   "c_index": 0.802
+  }
+ ],
+ "consequence": [
+  {
+   "group": "missense",
+   "variants_per_month": 2143677,
+   "changes_per_month": 6812.6,
+   "change_rate_3m": 0.00318,
+   "share_of_all_changes": 0.654,
+   "top5_catch": 0.205,
+   "share_of_top5": null,
+   "c_index": 0.753
+  },
+  {
+   "group": "intronic_splice",
+   "variants_per_month": 552864,
+   "changes_per_month": 1585.4,
+   "change_rate_3m": 0.00287,
+   "share_of_all_changes": 0.152,
+   "top5_catch": 0.56,
+   "share_of_top5": null,
+   "c_index": 0.815
+  },
+  {
+   "group": "synonymous",
+   "variants_per_month": 646345,
+   "changes_per_month": 942.6,
+   "change_rate_3m": 0.00146,
+   "share_of_all_changes": 0.091,
+   "top5_catch": 0.453,
+   "share_of_top5": null,
+   "c_index": 0.831
+  },
+  {
+   "group": "frameshift",
+   "variants_per_month": 121159,
+   "changes_per_month": 280.6,
+   "change_rate_3m": 0.00232,
+   "share_of_all_changes": 0.027,
+   "top5_catch": 0.219,
+   "share_of_top5": null,
+   "c_index": 0.725
+  },
+  {
+   "group": "utr",
+   "variants_per_month": 74762,
+   "changes_per_month": 276.7,
+   "change_rate_3m": 0.0037,
+   "share_of_all_changes": 0.027,
+   "top5_catch": 0.036,
+   "share_of_top5": null,
+   "c_index": 0.714
+  },
+  {
+   "group": "nonsense",
+   "variants_per_month": 84524,
+   "changes_per_month": 264.2,
+   "change_rate_3m": 0.00313,
+   "share_of_all_changes": 0.025,
+   "top5_catch": 0.225,
+   "share_of_top5": null,
+   "c_index": 0.706
+  },
+  {
+   "group": "inframe_indel",
+   "variants_per_month": 28876,
+   "changes_per_month": 186.7,
+   "change_rate_3m": 0.00646,
+   "share_of_all_changes": 0.018,
+   "top5_catch": 0.257,
+   "share_of_top5": null,
+   "c_index": 0.604
+  },
+  {
+   "group": "other",
+   "variants_per_month": 23814,
+   "changes_per_month": 63.3,
+   "change_rate_3m": 0.00266,
+   "share_of_all_changes": 0.006,
+   "top5_catch": 0.202,
+   "share_of_top5": null,
+   "c_index": 0.729
+  }
+ ],
+ "variant_type": [
+  {
+   "group": "snv",
+   "variants_per_month": 3421202,
+   "changes_per_month": 9526.6,
+   "change_rate_3m": 0.00278,
+   "share_of_all_changes": 0.915,
+   "top5_catch": 0.282,
+   "share_of_top5": null,
+   "c_index": 0.788
+  },
+  {
+   "group": "deletion",
+   "variants_per_month": 131447,
+   "changes_per_month": 404.1,
+   "change_rate_3m": 0.00307,
+   "share_of_all_changes": 0.039,
+   "top5_catch": 0.254,
+   "share_of_top5": null,
+   "c_index": 0.755
+  },
+  {
+   "group": "other",
+   "variants_per_month": 36550,
+   "changes_per_month": 217.3,
+   "change_rate_3m": 0.00595,
+   "share_of_all_changes": 0.021,
+   "top5_catch": 0.238,
+   "share_of_top5": null,
+   "c_index": 0.755
+  },
+  {
+   "group": "duplication",
+   "variants_per_month": 59589,
+   "changes_per_month": 196.2,
+   "change_rate_3m": 0.00329,
+   "share_of_all_changes": 0.019,
+   "top5_catch": 0.258,
+   "share_of_top5": null,
+   "c_index": 0.765
+  },
+  {
+   "group": "insertion",
+   "variants_per_month": 27233,
+   "changes_per_month": 67.8,
+   "change_rate_3m": 0.00249,
+   "share_of_all_changes": 0.007,
+   "top5_catch": 0.26,
+   "share_of_top5": null,
+   "c_index": 0.695
+  }
+ ],
+ "gene_size": [
+  {
+   "group": "1,000-4,999",
+   "variants_per_month": 1218832,
+   "changes_per_month": 4716.9,
+   "change_rate_3m": 0.00387,
+   "share_of_all_changes": 0.453,
+   "top5_catch": 0.289,
+   "share_of_top5": null,
+   "c_index": 0.783
+  },
+  {
+   "group": "100-999",
+   "variants_per_month": 1583607,
+   "changes_per_month": 3730.2,
+   "change_rate_3m": 0.00236,
+   "share_of_all_changes": 0.358,
+   "top5_catch": 0.255,
+   "share_of_top5": null,
+   "c_index": 0.779
+  },
+  {
+   "group": "5,000+",
+   "variants_per_month": 386749,
+   "changes_per_month": 1809.3,
+   "change_rate_3m": 0.00468,
+   "share_of_all_changes": 0.174,
+   "top5_catch": 0.309,
+   "share_of_top5": null,
+   "c_index": 0.773
+  },
+  {
+   "group": "<100 variants",
+   "variants_per_month": 486834,
+   "changes_per_month": 155.6,
+   "change_rate_3m": 0.00032,
+   "share_of_all_changes": 0.015,
+   "top5_catch": 0.205,
+   "share_of_top5": null,
+   "c_index": 0.741
+  }
+ ],
+ "genes_with_50plus_changes": {
+  "count": 402,
+  "median_top5_catch": 0.29,
+  "best": [
+   {
+    "symbol": "NBEAL2",
+    "variants_per_month": 881,
+    "changes": 81,
+    "top5_catch": 0.747
+   },
+   {
+    "symbol": "NPHP4",
+    "variants_per_month": 1913,
+    "changes": 134,
+    "top5_catch": 0.725
+   },
+   {
+    "symbol": "VCL",
+    "variants_per_month": 1699,
+    "changes": 67,
+    "top5_catch": 0.704
+   },
+   {
+    "symbol": "MLH1",
+    "variants_per_month": 6220,
+    "changes": 298,
+    "top5_catch": 0.701
+   },
+   {
+    "symbol": "NEXN",
+    "variants_per_month": 834,
+    "changes": 60,
+    "top5_catch": 0.69
+   },
+   {
+    "symbol": "PKP2",
+    "variants_per_month": 2282,
+    "changes": 94,
+    "top5_catch": 0.644
+   },
+   {
+    "symbol": "FOCAD",
+    "variants_per_month": 1022,
+    "changes": 52,
+    "top5_catch": 0.636
+   },
+   {
+    "symbol": "MYH6",
+    "variants_per_month": 2913,
+    "changes": 142,
+    "top5_catch": 0.604
+   },
+   {
+    "symbol": "TTC21B",
+    "variants_per_month": 1451,
+    "changes": 70,
+    "top5_catch": 0.6
+   },
+   {
+    "symbol": "HSPG2",
+    "variants_per_month": 3405,
+    "changes": 54,
+    "top5_catch": 0.593
+   }
+  ],
+  "worst": [
+   {
+    "symbol": "RANBP2",
+    "variants_per_month": 1281,
+    "changes": 78,
+    "top5_catch": 0.051
+   },
+   {
+    "symbol": "TNC",
+    "variants_per_month": 604,
+    "changes": 52,
+    "top5_catch": 0.051
+   },
+   {
+    "symbol": "DSPP",
+    "variants_per_month": 748,
+    "changes": 58,
+    "top5_catch": 0.048
+   },
+   {
+    "symbol": "KMT2C",
+    "variants_per_month": 2450,
+    "changes": 67,
+    "top5_catch": 0.044
+   },
+   {
+    "symbol": "ASXL1",
+    "variants_per_month": 2518,
+    "changes": 74,
+    "top5_catch": 0.044
+   },
+   {
+    "symbol": "RUNX1",
+    "variants_per_month": 1835,
+    "changes": 295,
+    "top5_catch": 0.033
+   },
+   {
+    "symbol": "VCAN",
+    "variants_per_month": 2420,
+    "changes": 337,
+    "top5_catch": 0.033
+   },
+   {
+    "symbol": "TCF20",
+    "variants_per_month": 1277,
+    "changes": 51,
+    "top5_catch": 0.026
+   },
+   {
+    "symbol": "ABL1",
+    "variants_per_month": 858,
+    "changes": 52,
+    "top5_catch": 0.02
+   },
+   {
+    "symbol": "ATP8B1",
+    "variants_per_month": 1243,
+    "changes": 61,
+    "top5_catch": 0.014
+   }
+  ]
+ }
+}

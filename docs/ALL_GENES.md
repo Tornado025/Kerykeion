@@ -1,6 +1,6 @@
 # All-gene study: methodology, decisions and status
 
-Status as of 5 December 2026. This is the reference for the conference paper and for bringing every gene into the app. It supersedes the "40 genes, deferred" plan in the root README and `docs/HISTORICAL_EXPANSION.md`.
+Status as of 6 December 2026: **final results are in** (`research/allgenes/results/`, summary in Section 8). This is the reference for the conference paper. It supersedes the "40 genes, deferred" plan in the root README and `docs/HISTORICAL_EXPANSION.md`.
 
 **In one sentence:** each month we take everything ClinVar has published so far, describe every variant by its current label, the evidence behind it and its recent history, and train a survival model to estimate how likely its classification is to change in each of the next six months. We validate this by replaying it month by month through 2026 on genes that played no part in developing the method.
 
@@ -14,7 +14,7 @@ Status as of 5 December 2026. This is the reference for the conference paper and
 | Months | Jan 2025 – Nov 2026 (23) | Jan 2023 – Dec 2026 (48) |
 | Label | Reconstructed from lab submissions | ClinVar's official germline label |
 | Starting cohort | All groups | P, V, B, C only (start group O excluded) |
-| Features | 38, including gene flags | 21, no gene flags (Section 4) |
+| Features | 38, including gene flags | 35, no gene flags: 21 + 14 variant facts; history looks back 6 months (Sections 2 and 2a) |
 | Model | Boosted discrete-time hazard | **Unchanged** |
 | Role of the three genes | The whole dataset | Part of the development set; never in the paper's results |
 
@@ -28,11 +28,12 @@ The model, its training and its calibration protocol are unchanged. Only its inp
 2. **Cohort.** Germline variants on GRCh38 that map to a single gene and currently hold a pathogenicity classification: P (pathogenic or likely pathogenic), V (uncertain significance), B (benign or likely benign) or C (conflicting). Variants in group O ("not provided", "drug response", "risk factor", "association", "protective", "other") are not used as starting points. A change from O is usually the first real assessment arriving, not a reclassification. A variant moving *into* O still counts as a change.
 3. **Outcome.** The first month in which the variant's group differs from its group at the prediction month. Follow-up stops at the first change, at six months, at the last release, or when the variant disappears from ClinVar. Stopped follow-up is censored, never counted as "no change".
 4. **Prediction design.** Discrete-time survival (landmark) model. At every prediction month, for every variant: the probability of changing in month 1, 2, ..., 6, each given no change before it. Chaining these gives P(change within *k* months). Sorting by the 3-month probability gives the review queue.
-5. **Features.** 21 numbers, computed only from releases up to the prediction month:
+5. **Features.** 35 numbers, computed only from releases up to the prediction month (the 21 below plus the 14 variant facts added by the rule; see 2a):
    - **Label (5):** one flag each for P, V, B, C, O.
    - **Current evidence (12):** review stars; number of labs; number of submissions; counts and shares of pathogenic, uncertain and benign calls; submissions per lab; log counts.
-   - **Change history (4):** months observed, past changes, months since the last change, changes per month observed.
-6. **Model.** Gradient-boosted decision trees (scikit-learn `HistGradientBoostingClassifier`, fixed settings: 100 rounds, 7 leaves, minimum 150 rows per leaf, L2 30, learning rate 0.05) predicting the monthly change probability from the features plus "months ahead". All change months are kept for training; 2.5% of no-change months are sampled and weighted ×40, so the true rate is preserved.
+   - **Change history (4):** months observed, past changes, months since the last change, changes per month observed. Each looks back at most 6 months (see 2a).
+   - **Variant facts (14):** coarse consequence (8 flags), variant type (5 flags), number of linked conditions.
+6. **Model.** Gradient-boosted decision trees (scikit-learn `HistGradientBoostingClassifier`, fixed settings: 100 rounds, 7 leaves, minimum 150 rows per leaf, L2 30, learning rate 0.05) predicting the monthly change probability from the features plus "months ahead". All change months are kept for training; 0.5% of no-change months are sampled and weighted ×200, so the true rate is preserved.
 7. **Calibration.** For prediction month *c*: train on prediction months up to *c*−4 with outcomes cut at *c*−3; fit a Platt (logistic) rescaling on months *c*−3 to *c*−1. No information after *c* is used.
 8. **Validation.**
    - *Over time:* rolling prediction months in 2026, each refitted on past data only.
@@ -45,10 +46,22 @@ The model, its training and its calibration protocol are unchanged. Only its inp
    - share of 3-month changes caught by reviewing the top 5% (5% is random).
 
    Calibration, Brier score and decision curves are reported in the supplement only.
-10. **Comparisons.** Constant rate; rate by current group (equivalent to a first-order Markov chain, the approach of Ruscheinski et al. 2023); logistic regression on the same 21 features; boosted trees on all 38 original features without gene flags; and boosted trees on the 21 features (selected).
+10. **Comparisons.** Constant rate; rate by current group (equivalent to a first-order Markov chain, the approach of Ruscheinski et al. 2023); logistic regression on the same features as the final model; boosted trees on the 35 original app features without gene flags (no variant facts); and the final model.
 11. **Interpretation.** SHAP values on held-out months, observed change rates by key feature, and retraining with feature groups removed.
 
-**Still to decide on development data, by a fixed rule:** three variant facts available only in the all-gene files: coarse consequence (missense, nonsense, frameshift, splice/intronic, synonymous and so on), variant type, and number of linked conditions. They are added only if, on the development genes and development months, they improve both the C-index and the top-5% catch. Otherwise the 21 features stand.
+**Decided on development data, by a fixed rule:** three variant facts available only in the all-gene files: coarse consequence (missense, nonsense, frameshift, splice/intronic, synonymous and so on), variant type, and number of linked conditions. They were to be added only if, on the development genes and development months, they improved both the C-index and the top-5% catch. With the 6-month history window they did: C 0.708 → 0.811, catch 29.3% → 31.0%. **Added.**
+
+### 2a. Changes after freezing (disclose in the paper)
+
+1. **History window.** The final feature-removal run showed that removing change history *raised* the top-5% catch (24.2% → 27.6%). Cause: the archive starts in January 2023, so "months observed" and "months since the last change" mostly counted months since January 2023. They followed the calendar, not the variant, and test months saw values training rarely saw (median 36 at the first test month vs 12 a year into training).
+   - **Fix:** every history feature looks back at most K months.
+   - **Choosing K:** decided on development genes only, by a rule fixed in code before running: highest top-5% catch, ties within 0.5 points broken by C-index. Windows of 6, 12 and 24 months gave 29.3%, 29.4% and 28.4% (uncapped 28.5%), so 6 months (C 0.708 vs 0.703).
+   - **Rerun:** the variant-facts rule and all final runs were repeated with the fix. The earlier results are kept in `research/allgenes/results/superseded_uncapped_history/`.
+2. **Variant facts** flipped from "not added" (with the flawed history features: C rose but the catch fell 28.5% → 27.2%) to "added" after the fix. Same rule, same development data.
+3. **Change-rate spikes were kept.** The build's safety check flagged five months above 5× the median change rate.
+   - Four are single labs re-submitting in bulk: Invitae/Labcorp ×3 and Blueprint Genetics.
+   - April 2023 is ClinVar relabelling ~3,700 BRCA2 variants from uncertain to conflicting.
+   - None reverses the next month, so they are real label changes and stay in.
 
 ---
 
@@ -119,7 +132,7 @@ Mean |SHAP| ranking (one month): uncertain label, uncertain share, benign share,
 
 **What this adds over the obvious rule.** The label alone gives C 0.73 and a 19% catch. Current evidence takes the C-index to about 0.84. Change history nearly doubles the top-of-list lift, from 5× to 8.7×: this is the time-aware contribution.
 
-**Caveat.** "Months observed" partly reflects where the data window starts; 48 months reduces this.
+**Caveat (resolved).** "Months observed" reflected where the data window starts. In the all-gene run this became a real problem and was fixed with a 6-month window (Section 2a). In the final model, change history adds nothing beyond current evidence and variant facts.
 
 ---
 
@@ -143,7 +156,7 @@ Reporting follows TRIPOD+AI (Collins et al., BMJ 2024). Related work: Davidson e
 The paper validates a procedure; the deployed model is that procedure run on the latest month. Each new monthly release:
 
 1. fetch and shrink the month;
-2. update every variant's label history and recompute the 21 features;
+2. update every variant's label history and recompute the features;
 3. retrain with the same recipe (minutes);
 4. score every variant: a 6-month change curve and a ranked queue;
 5. check last month's predictions against what happened and log running accuracy.
@@ -160,14 +173,40 @@ A few small genes totalling about 2,000–5,000 variants add well under 1 GB. Th
 
 ---
 
-## 8. Status and next steps
+## 8. Final results (summary)
+
+Jan–Sep 2026, 20,251 genes, development genes excluded; 95% intervals from a 200-rep gene-cluster bootstrap. Full tables, figures and captions are in `research/allgenes/results/`.
+
+| Method | C-index | Lift, 3 months | Top-5% catch |
+|---|---|---|---|
+| No skill | 0.500 | 1.0× | 5.0% |
+| Current label only | 0.589 (0.582–0.597) | 1.8× | 15.2% |
+| Logistic regression | 0.666 (0.656–0.675) | 3.5× | 22.8% |
+| Boosted, 35 app features | 0.691 (0.683–0.697) | 4.7× | 23.7% |
+| **Final model** | **0.786 (0.780–0.791)** | **5.0×** | **27.5% (26.5–28.7%)** |
+
+- **Feature removal.**
+  - Removing current evidence lowers the catch to 24.3%.
+  - Removing variant facts lowers the C-index to 0.686.
+  - Removing the label or change history costs nothing.
+- **Unseen genes:** within 1 point of seen genes in all 5 folds. The model is not gene-specific.
+- **Bulk re-submissions** are ~2/3 of 2026 changes and are caught about as well as evidence-driven changes (26.7% vs 27.7%).
+- **Strongest on** disputed variants: conflicting 39%, uncertain 34%, 5+ submitters 67%.
+- **Weakest on** changes to established pathogenic/benign labels (11–12%), on missense variants (21%), and on a few cancer genes.
+
+---
+
+## 9. Status and next steps
 
 - [x] Development experiments on three genes; methodology frozen (Sections 2 and 4).
-- [x] Server download and shrink job running, newest-first; expected complete about 22:00 IST on 5 December 2026.
-- [ ] All-gene state and feature builder (from the monthly files).
-- [ ] Development test of consequence, variant type and condition count (fixed rule, Section 2).
-- [ ] Final run: five methods over 2026 prediction months, unseen-gene folds, ablations, SHAP, bootstrap intervals.
-- [ ] Table 1 and Figures 1–5 with captions; methods write-up.
+- [x] Server download and shrink of all 48 months (finished 20:49 IST, 5 December 2026).
+- [x] All-gene state and feature builder (from the monthly files).
+- [x] Development test of consequence, variant type and condition count (fixed rule): added.
+- [x] Final run: five methods over 2026 prediction months, unseen-gene folds, ablations, SHAP, bootstrap intervals.
+- [x] Table 1 and Figures 1–5 with draft captions (`research/allgenes/results/CAPTIONS.md`).
+- [x] Secondary analyses: bulk vs evidence-driven changes; where the model works and where it doesn't (`breakdown.md`).
+- [ ] Methods write-up for the paper.
+- [ ] Optional: check whether expert-panel reviews explain the weakest genes (RUNX1, ABL1, ASXL1).
 - [ ] Add a few small genes to the app (same tables); retrain the app model.
 
 Code is in `research/allgenes/`. Data, intermediate files and reports live on the external SSD (`ALLGENES_DATA`, default `/Volumes/SamsungSSD/kerykeion-allgenes`) and are not committed.

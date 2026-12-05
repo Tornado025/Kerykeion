@@ -33,6 +33,9 @@ These are the final results of the all-gene run. They cover 4.6 million variants
   - **Bulk** means the change came from a lab that drove 1,000 or more label changes that month. The threshold is the 99th percentile of submitter-months, set before looking at any score.
   - **Top-5% catch for the final model:** evidence-driven 27.7%, bulk 26.7%, no new submission 44.2%, all changes 27.5%.
   - **Bulk updates are ~2/3 of 2026 changes.** The model catches them about as well as the rest, because the labs re-review the same disputed variants the model flags.
+- **Where it works and where it doesn't** (`breakdown.md`, `breakdown.json`): top-5% catch by starting label, review stars, number of submitters, consequence, variant type, gene size, and the best and worst of the 402 genes with 50+ changes.
+  - Strongest on disputed variants: conflicting 39%, uncertain 34%, 5+ submitters 67%.
+  - Weakest on changes to established pathogenic/benign labels (11–12%), on missense variants (21%), and on a few cancer genes (RUNX1, ABL1, ASXL1: 2–4%).
 - **Monthly change rates** (`monthly_change_rates.json`): five months exceed 5× the median.
   - Feb 2023, Mar 2024 and Mar 2025: Invitae / Labcorp bulk re-submissions.
   - Oct 2026: Blueprint Genetics bulk re-submission.
@@ -50,6 +53,6 @@ These are the final results of the all-gene run. They cover 4.6 million variants
 - `figures/`: Table 1 (`table1.csv`, `table1.md`) and Figures 1–5 as PNG and PDF.
   - Figure 1: study design. Figure 2: change curves by starting label. Figure 3: gain curve. Figure 4: feature removal and SHAP. Figure 5: unseen genes and C-index within each starting label.
   - Each figure also has its numbers in a `figN_values.json` file.
-  - Figure 3 and `table1.md` use internal method names: "constant" = no skill, "class rate" = current label only, "boosted 21 + variant facts" = final model.
+  - `CAPTIONS.md` has a draft caption and a plain-language reading for Table 1, each figure, and the two supplementary analyses.
 - `dev_*.json`: development-only checks. Internal; not results.
 - Per-variant test scores (8.6 GB) stay on the external drive, not in Git.

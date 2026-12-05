@@ -1,7 +1,7 @@
 # All-gene run: live tracker
 
-Last updated: **Sat 5 Dec 2026, 23:36 IST** (counts refresh automatically every minute)
-Expected finish: **about 23:00 IST** (rerun after the history fix) (Table 1 and Figures 1–5 ready in the morning)
+Last updated: **Sun 6 Dec 2026** (all steps done)
+**Status: done.** Final results, captions and updated methodology committed and pushed. Start at `research/allgenes/results/README.md`.
 
 ## Today's work
 
@@ -16,10 +16,11 @@ Expected finish: **about 23:00 IST** (rerun after the history fix) (Table 1 and 
 | 7 | Build labels, history and features (all 48 months) | ✅ Done | Build took 6 min. Spike check paused it; spikes reviewed and accepted (see below). Training cache built 21:01–21:07 |
 | 8 | Development runs: history window choice, baselines, variant-facts rule (redone with the fix) | ✅ Done | ~10 min |
 | 9 | Final runs: Table 1 methods, feature-group removal, unseen genes | ✅ Done | ~45 min |
-| 10 | Table 1 with 95% intervals, Figures 1–5 | 🔄 Running (figures) | Runs automatically after step 9 |
-| 11 | `results/` folder in the repo: Table 1, Figures 1–5 (PNG + PDF), all summary numbers; commit and push | ⏳ | Right after step 10 |
-| 12 | Where it works and where it doesn't: catch rate by gene, gene size, starting label, review stars, number of submitters, variant type and consequence, and the bulk-relabelling months | ⏳ | After step 11, from the saved test scores (no retraining) |
-| 13 | Captions and explanation of each figure | ⏳ | With the results |
+| 10 | Table 1 with 95% intervals, Figures 1–5 | ✅ Done | Plain-language method and feature names in Table 1 and Figures 3–4 |
+| 11 | `results/` folder in the repo: Table 1, Figures 1–5 (PNG + PDF), all summary numbers; commit and push | ✅ Done | Commit 4052978 |
+| 12 | Where it works and where it doesn't: catch rate by gene, gene size, starting label, review stars, number of submitters, variant type and consequence, and the bulk-relabelling months | ✅ Done | `results/breakdown.md`; bulk split in `results/bulk_split_1000.json` |
+| 13 | Captions and explanation of each figure | ✅ Done | `results/CAPTIONS.md` |
+| 14 | Update `docs/ALL_GENES.md` to the final method (6-month history, variant facts) | ✅ Done | New sections 2a (changes after freezing) and 8 (final results) |
 
 ## Numbers so far
 - 4.6 million variants in 20,114 genes (December 2026)
