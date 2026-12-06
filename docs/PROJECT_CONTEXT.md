@@ -4,7 +4,11 @@ This file collects everything known about the project in one place, for anyone w
 
 All numbers were measured on the deployed database (snapshot of 29 November 2026) or taken from files in `reports/`. Where a number is an estimate, it says so.
 
+**Update, 5 December 2026:** the paper now covers every gene, with a frozen methodology (official label, start group O excluded, 21 features, no gene flags). The three genes described here became part of the development set. See `docs/ALL_GENES.md`; this file still describes the three-gene app accurately.
+
 Related files:
+
+- `docs/ALL_GENES.md`: all-gene study methodology, development results and status
 
 - `reports/timing/RESULTS.md`, `reports/timing/results.json`, `reports/timing/selection.json`: current model results
 - `reports/RESULTS.md`: the earlier fixed-window experiment, which produced a null result

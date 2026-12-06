@@ -4,7 +4,7 @@ A release-aware ClinVar research application: historical assertion versions, rec
 
 ## Research expansion
 
-The planned final scope is **40 genes**; the panel is deferred. Historical expansion currently retains BRCA1, BRCA2 and TP53 and targets January 2023–November 2026 in an isolated research schema. See [historical expansion](docs/HISTORICAL_EXPANSION.md) for the source audit, progress files and verification requirements. This is ongoing data preparation, not a new performance result.
+The study now covers **every gene**: about 4.6 million ClinVar germline variants over 48 monthly releases (January 2023 – December 2026), using the same model. The methodology was frozen on a development set (BRCA1, BRCA2, TP53 and a random 10% of genes) that is excluded from reported results. See [all-gene study](docs/ALL_GENES.md) for the methodology, the development results, the data pipeline and the plan for bringing all genes into the app. The app itself still serves the three-gene dataset.
 
 ## Predicting the next change
 

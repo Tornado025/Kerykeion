@@ -1,0 +1,711 @@
+{
+ "change_kind": [
+  {
+   "change_kind": "into conflicting",
+   "changes": 72573,
+   "per_month": 8063.7,
+   "share": 0.774,
+   "top5_catch": 0.273
+  },
+  {
+   "change_kind": "conflict resolved",
+   "changes": 10452,
+   "per_month": 1161.3,
+   "share": 0.112,
+   "top5_catch": 0.394
+  },
+  {
+   "change_kind": "uncertain -> benign",
+   "changes": 5162,
+   "per_month": 573.6,
+   "share": 0.055,
+   "top5_catch": 0.31
+  },
+  {
+   "change_kind": "uncertain -> pathogenic",
+   "changes": 3242,
+   "per_month": 360.2,
+   "share": 0.035,
+   "top5_catch": 0.144
+  },
+  {
+   "change_kind": "pathogenic -> uncertain",
+   "changes": 1500,
+   "per_month": 166.7,
+   "share": 0.016,
+   "top5_catch": 0.031
+  },
+  {
+   "change_kind": "benign -> uncertain",
+   "changes": 585,
+   "per_month": 65.0,
+   "share": 0.006,
+   "top5_catch": 0.094
+  },
+  {
+   "change_kind": "other",
+   "changes": 124,
+   "per_month": 13.8,
+   "share": 0.001,
+   "top5_catch": 0.153
+  },
+  {
+   "change_kind": "pathogenic <-> benign",
+   "changes": 70,
+   "per_month": 7.8,
+   "share": 0.001,
+   "top5_catch": 0.043
+  }
+ ],
+ "transition": [
+  {
+   "transition": "V->C",
+   "changes": 47486,
+   "per_month": 5276.2,
+   "share": 0.507,
+   "top5_catch": 0.355
+  },
+  {
+   "transition": "B->C",
+   "changes": 15688,
+   "per_month": 1743.1,
+   "share": 0.167,
+   "top5_catch": 0.117
+  },
+  {
+   "transition": "P->C",
+   "changes": 9399,
+   "per_month": 1044.3,
+   "share": 0.1,
+   "top5_catch": 0.122
+  },
+  {
+   "transition": "C->B",
+   "changes": 6463,
+   "per_month": 718.1,
+   "share": 0.069,
+   "top5_catch": 0.104
+  },
+  {
+   "transition": "V->B",
+   "changes": 5162,
+   "per_month": 573.6,
+   "share": 0.055,
+   "top5_catch": 0.31
+  },
+  {
+   "transition": "V->P",
+   "changes": 3242,
+   "per_month": 360.2,
+   "share": 0.035,
+   "top5_catch": 0.144
+  },
+  {
+   "transition": "C->P",
+   "changes": 2814,
+   "per_month": 312.7,
+   "share": 0.03,
+   "top5_catch": 0.99
+  },
+  {
+   "transition": "P->V",
+   "changes": 1500,
+   "per_month": 166.7,
+   "share": 0.016,
+   "top5_catch": 0.031
+  },
+  {
+   "transition": "C->V",
+   "changes": 1175,
+   "per_month": 130.6,
+   "share": 0.013,
+   "top5_catch": 0.562
+  },
+  {
+   "transition": "B->V",
+   "changes": 585,
+   "per_month": 65.0,
+   "share": 0.006,
+   "top5_catch": 0.094
+  },
+  {
+   "transition": "P->O",
+   "changes": 59,
+   "per_month": 6.6,
+   "share": 0.001,
+   "top5_catch": 0.068
+  },
+  {
+   "transition": "P->B",
+   "changes": 45,
+   "per_month": 5.0,
+   "share": 0.0,
+   "top5_catch": 0.067
+  },
+  {
+   "transition": "V->O",
+   "changes": 42,
+   "per_month": 4.7,
+   "share": 0.0,
+   "top5_catch": 0.357
+  },
+  {
+   "transition": "B->P",
+   "changes": 25,
+   "per_month": 2.8,
+   "share": 0.0,
+   "top5_catch": 0.0
+  },
+  {
+   "transition": "B->O",
+   "changes": 23,
+   "per_month": 2.6,
+   "share": 0.0,
+   "top5_catch": 0.0
+  }
+ ],
+ "driver": [
+  {
+   "driver": "new submitter",
+   "changes": 66846,
+   "per_month": 7427.3,
+   "share": 0.713,
+   "top5_catch": 0.259
+  },
+  {
+   "driver": "revision",
+   "changes": 19184,
+   "per_month": 2131.6,
+   "share": 0.205,
+   "top5_catch": 0.367
+  },
+  {
+   "driver": "no submission changed",
+   "changes": 7678,
+   "per_month": 853.1,
+   "share": 0.082,
+   "top5_catch": 0.23
+  }
+ ],
+ "panel": [
+  {
+   "panel": false,
+   "changes": 92467,
+   "per_month": 10274.1,
+   "share": 0.987,
+   "top5_catch": 0.276
+  },
+  {
+   "panel": true,
+   "changes": 1241,
+   "per_month": 137.9,
+   "share": 0.013,
+   "top5_catch": 0.531
+  }
+ ],
+ "bulk": [
+  {
+   "bulk": "bulk",
+   "changes": 62912,
+   "per_month": 6990.2,
+   "share": 0.671,
+   "top5_catch": 0.285
+  },
+  {
+   "bulk": "evidence",
+   "changes": 23118,
+   "per_month": 2568.7,
+   "share": 0.247,
+   "top5_catch": 0.278
+  },
+  {
+   "bulk": "no new submission",
+   "changes": 7678,
+   "per_month": 853.1,
+   "share": 0.082,
+   "top5_catch": 0.23
+  }
+ ],
+ "origin_kind": [
+  {
+   "origin_kind": "germline",
+   "changes": 89560,
+   "per_month": 9951.1,
+   "share": 0.956,
+   "top5_catch": 0.286
+  },
+  {
+   "origin_kind": "other / not stated",
+   "changes": 3961,
+   "per_month": 440.1,
+   "share": 0.042,
+   "top5_catch": 0.106
+  },
+  {
+   "origin_kind": "somatic or germline/somatic",
+   "changes": 187,
+   "per_month": 20.8,
+   "share": 0.002,
+   "top5_catch": 0.481
+  }
+ ],
+ "single_submitter": [
+  {
+   "single_submitter": true,
+   "changes": 47697,
+   "per_month": 5299.7,
+   "share": 0.509,
+   "top5_catch": 0.2
+  },
+  {
+   "single_submitter": false,
+   "changes": 46011,
+   "per_month": 5112.3,
+   "share": 0.491,
+   "top5_catch": 0.361
+  }
+ ],
+ "driver_x_single_submitter": [
+  {
+   "single_submitter": false,
+   "driver": "new submitter",
+   "changes": 27207,
+   "catch": 0.347
+  },
+  {
+   "single_submitter": false,
+   "driver": "no submission changed",
+   "changes": 6824,
+   "catch": 0.252
+  },
+  {
+   "single_submitter": false,
+   "driver": "revision",
+   "changes": 11980,
+   "catch": 0.455
+  },
+  {
+   "single_submitter": true,
+   "driver": "new submitter",
+   "changes": 39639,
+   "catch": 0.199
+  },
+  {
+   "single_submitter": true,
+   "driver": "no submission changed",
+   "changes": 854,
+   "catch": 0.055
+  },
+  {
+   "single_submitter": true,
+   "driver": "revision",
+   "changes": 7204,
+   "catch": 0.221
+  }
+ ],
+ "worst_genes": [
+  {
+   "changes": 61,
+   "catch": 0.014,
+   "panel": 0.0,
+   "somatic": 0.066,
+   "new_sub": 0.852,
+   "bulk": 0.082,
+   "single": 0.607,
+   "into_conflict": 0.705,
+   "symbol": "ATP8B1",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 52,
+   "catch": 0.02,
+   "panel": 0.0,
+   "somatic": 0.173,
+   "new_sub": 0.904,
+   "bulk": 0.731,
+   "single": 0.904,
+   "into_conflict": 0.885,
+   "symbol": "ABL1",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 51,
+   "catch": 0.026,
+   "panel": 0.0,
+   "somatic": 0.0,
+   "new_sub": 0.431,
+   "bulk": 0.863,
+   "single": 0.608,
+   "into_conflict": 0.627,
+   "symbol": "TCF20",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 295,
+   "catch": 0.033,
+   "panel": 0.024,
+   "somatic": 0.01,
+   "new_sub": 0.024,
+   "bulk": 0.0,
+   "single": 0.075,
+   "into_conflict": 0.0,
+   "symbol": "RUNX1",
+   "most_common_transition": "V->B"
+  },
+  {
+   "changes": 337,
+   "catch": 0.033,
+   "panel": 0.0,
+   "somatic": 0.0,
+   "new_sub": 0.92,
+   "bulk": 0.911,
+   "single": 0.484,
+   "into_conflict": 0.92,
+   "symbol": "VCAN",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 67,
+   "catch": 0.044,
+   "panel": 0.0,
+   "somatic": 0.045,
+   "new_sub": 0.925,
+   "bulk": 0.642,
+   "single": 0.701,
+   "into_conflict": 0.866,
+   "symbol": "KMT2C",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 74,
+   "catch": 0.044,
+   "panel": 0.0,
+   "somatic": 0.176,
+   "new_sub": 0.838,
+   "bulk": 0.797,
+   "single": 0.689,
+   "into_conflict": 0.851,
+   "symbol": "ASXL1",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 58,
+   "catch": 0.048,
+   "panel": 0.0,
+   "somatic": 0.0,
+   "new_sub": 1.0,
+   "bulk": 0.879,
+   "single": 0.776,
+   "into_conflict": 1.0,
+   "symbol": "DSPP",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 78,
+   "catch": 0.051,
+   "panel": 0.0,
+   "somatic": 0.0,
+   "new_sub": 1.0,
+   "bulk": 0.962,
+   "single": 0.346,
+   "into_conflict": 1.0,
+   "symbol": "RANBP2",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 52,
+   "catch": 0.051,
+   "panel": 0.0,
+   "somatic": 0.096,
+   "new_sub": 0.962,
+   "bulk": 0.962,
+   "single": 0.769,
+   "into_conflict": 0.962,
+   "symbol": "TNC",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 72,
+   "catch": 0.055,
+   "panel": 0.0,
+   "somatic": 0.0,
+   "new_sub": 0.708,
+   "bulk": 0.653,
+   "single": 0.597,
+   "into_conflict": 0.792,
+   "symbol": "GRIN2A",
+   "most_common_transition": "B->C"
+  },
+  {
+   "changes": 52,
+   "catch": 0.062,
+   "panel": 0.0,
+   "somatic": 0.0,
+   "new_sub": 1.0,
+   "bulk": 1.0,
+   "single": 0.769,
+   "into_conflict": 1.0,
+   "symbol": "RIGI",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 153,
+   "catch": 0.063,
+   "panel": 0.0,
+   "somatic": 0.033,
+   "new_sub": 0.529,
+   "bulk": 0.719,
+   "single": 0.542,
+   "into_conflict": 0.739,
+   "symbol": "ARID1B",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 53,
+   "catch": 0.066,
+   "panel": 0.019,
+   "somatic": 0.0,
+   "new_sub": 0.396,
+   "bulk": 0.358,
+   "single": 0.34,
+   "into_conflict": 0.472,
+   "symbol": "ACTC1",
+   "most_common_transition": "C->B"
+  },
+  {
+   "changes": 57,
+   "catch": 0.071,
+   "panel": 0.0,
+   "somatic": 0.105,
+   "new_sub": 0.632,
+   "bulk": 0.667,
+   "single": 0.754,
+   "into_conflict": 0.684,
+   "symbol": "RNF213",
+   "most_common_transition": "B->C"
+  }
+ ],
+ "best_genes": [
+  {
+   "changes": 54,
+   "catch": 0.593,
+   "panel": 0.0,
+   "somatic": 0.037,
+   "new_sub": 0.889,
+   "bulk": 0.852,
+   "single": 0.556,
+   "into_conflict": 0.963,
+   "symbol": "HSPG2",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 70,
+   "catch": 0.6,
+   "panel": 0.0,
+   "somatic": 0.029,
+   "new_sub": 0.857,
+   "bulk": 0.914,
+   "single": 0.357,
+   "into_conflict": 0.943,
+   "symbol": "TTC21B",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 142,
+   "catch": 0.604,
+   "panel": 0.0,
+   "somatic": 0.0,
+   "new_sub": 0.789,
+   "bulk": 0.831,
+   "single": 0.148,
+   "into_conflict": 0.887,
+   "symbol": "MYH6",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 52,
+   "catch": 0.636,
+   "panel": 0.0,
+   "somatic": 0.0,
+   "new_sub": 0.423,
+   "bulk": 0.885,
+   "single": 0.635,
+   "into_conflict": 0.404,
+   "symbol": "FOCAD",
+   "most_common_transition": "V->B"
+  },
+  {
+   "changes": 94,
+   "catch": 0.644,
+   "panel": 0.0,
+   "somatic": 0.0,
+   "new_sub": 0.734,
+   "bulk": 0.479,
+   "single": 0.106,
+   "into_conflict": 0.926,
+   "symbol": "PKP2",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 60,
+   "catch": 0.69,
+   "panel": 0.0,
+   "somatic": 0.05,
+   "new_sub": 0.85,
+   "bulk": 0.817,
+   "single": 0.183,
+   "into_conflict": 1.0,
+   "symbol": "NEXN",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 298,
+   "catch": 0.701,
+   "panel": 0.027,
+   "somatic": 0.044,
+   "new_sub": 0.248,
+   "bulk": 0.654,
+   "single": 0.164,
+   "into_conflict": 0.735,
+   "symbol": "MLH1",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 67,
+   "catch": 0.704,
+   "panel": 0.0,
+   "somatic": 0.0,
+   "new_sub": 0.851,
+   "bulk": 0.836,
+   "single": 0.254,
+   "into_conflict": 0.94,
+   "symbol": "VCL",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 134,
+   "catch": 0.725,
+   "panel": 0.0,
+   "somatic": 0.0,
+   "new_sub": 0.94,
+   "bulk": 0.955,
+   "single": 0.134,
+   "into_conflict": 1.0,
+   "symbol": "NPHP4",
+   "most_common_transition": "V->C"
+  },
+  {
+   "changes": 81,
+   "catch": 0.747,
+   "panel": 0.0,
+   "somatic": 0.0,
+   "new_sub": 1.0,
+   "bulk": 0.741,
+   "single": 0.691,
+   "into_conflict": 1.0,
+   "symbol": "NBEAL2",
+   "most_common_transition": "V->C"
+  }
+ ],
+ "all_genes_mean": {
+  "panel": 0.01324326631664319,
+  "somatic": 0.04426516412686217,
+  "new_sub": 0.7133435779229095,
+  "bulk": 0.6713621035557263,
+  "single": 0.5089960302215393,
+  "into_conflict": 0.7744589576130106
+ },
+ "gene_level_spearman_with_catch": {
+  "panel": 0.135,
+  "somatic": -0.056,
+  "new_sub": -0.009,
+  "bulk": -0.128,
+  "single": -0.419,
+  "into_conflict": 0.015
+ },
+ "top_of_list": [
+  {
+   "top": "0.1%",
+   "variants_reviewed_per_month": 3676,
+   "changes_found_per_month": 139.7,
+   "precision": 0.038,
+   "share_of_changes": 0.013,
+   "base_rate": 0.00283
+  },
+  {
+   "top": "1%",
+   "variants_reviewed_per_month": 36760,
+   "changes_found_per_month": 871.9,
+   "precision": 0.0237,
+   "share_of_changes": 0.084,
+   "base_rate": 0.00283
+  },
+  {
+   "top": "5%",
+   "variants_reviewed_per_month": 183801,
+   "changes_found_per_month": 2904.9,
+   "precision": 0.0158,
+   "share_of_changes": 0.279,
+   "base_rate": 0.00283
+  }
+ ],
+ "calibration_deciles": [
+  {
+   "decile": 0,
+   "predicted": 0.00044,
+   "observed": 0.00065
+  },
+  {
+   "decile": 1,
+   "predicted": 0.00049,
+   "observed": 0.00045
+  },
+  {
+   "decile": 2,
+   "predicted": 0.00056,
+   "observed": 0.00068
+  },
+  {
+   "decile": 3,
+   "predicted": 0.00087,
+   "observed": 0.00164
+  },
+  {
+   "decile": 4,
+   "predicted": 0.0013,
+   "observed": 0.00213
+  },
+  {
+   "decile": 5,
+   "predicted": 0.00136,
+   "observed": 0.00091
+  },
+  {
+   "decile": 6,
+   "predicted": 0.00136,
+   "observed": 0.00081
+  },
+  {
+   "decile": 7,
+   "predicted": 0.00142,
+   "observed": 0.00144
+  },
+  {
+   "decile": 8,
+   "predicted": 0.00369,
+   "observed": 0.00691
+  },
+  {
+   "decile": 9,
+   "predicted": 0.00805,
+   "observed": 0.01276
+  }
+ ],
+ "lead_time": {
+  "changes": 63145,
+  "caught_now": 0.2758155743834132,
+  "in_top_all_3_prior_months_given_caught_now": 0.9129195129195129,
+  "mean_prior_top_share_given_caught_now": 0.941423494172516
+ },
+ "top5_list_month_to_month_overlap": 0.946
+}

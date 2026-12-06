@@ -1,0 +1,655 @@
+{
+ "threshold": 300,
+ "rule": "Bulk vs evidence-driven label changes (secondary analysis).\n\nA label change in month m is *bulk* if one of the variant's new or edited\nsubmissions that month came from a submitter who drove >= THRESHOLD label\nchanges in ClinVar that month (one lab re-submitting in bulk). Changes with no\nnew or edited submission that month (ClinVar recomputation, withdrawals) are\n*no new submission*; the rest are *evidence-driven*. The threshold was fixed\nfrom submitter volumes alone (99th percentile of submitter-months in 2026,\n~1,000), before looking at any model score; 300 is shown as a check.\n\nFor each kind, the top-5% catch is the share of that kind of change found when\nreviewing the 5% of variants ranked riskiest (same ranking, same 5%).",
+ "bulk_submitter_months": [
+  {
+   "month": "2026-01",
+   "submitter": "CeGaT Center for Human Genetics Tuebingen",
+   "changes": 300
+  },
+  {
+   "month": "2026-02",
+   "submitter": "Ambry Genetics",
+   "changes": 3016
+  },
+  {
+   "month": "2026-02",
+   "submitter": "Mayo Clinic Laboratories, Mayo Clinic",
+   "changes": 823
+  },
+  {
+   "month": "2026-03",
+   "submitter": "Color Diagnostics, LLC DBA Color Health",
+   "changes": 671
+  },
+  {
+   "month": "2026-03",
+   "submitter": "Labcorp Genetics (formerly Invitae), Labcorp",
+   "changes": 6238
+  },
+  {
+   "month": "2026-04",
+   "submitter": "Labcorp Genetics (formerly Invitae), Labcorp",
+   "changes": 990
+  },
+  {
+   "month": "2026-05",
+   "submitter": "Ambry Genetics",
+   "changes": 1245
+  },
+  {
+   "month": "2026-05",
+   "submitter": "CeGaT Center for Human Genetics Tuebingen",
+   "changes": 488
+  },
+  {
+   "month": "2026-05",
+   "submitter": "Natera, Inc.",
+   "changes": 336
+  },
+  {
+   "month": "2026-05",
+   "submitter": "Women's Health and Genetics/Laboratory Corporation of America, LabCorp",
+   "changes": 368
+  },
+  {
+   "month": "2026-08",
+   "submitter": "Ambry Genetics",
+   "changes": 1756
+  },
+  {
+   "month": "2026-08",
+   "submitter": "CeGaT Center for Human Genetics Tuebingen",
+   "changes": 471
+  },
+  {
+   "month": "2026-10",
+   "submitter": "Blueprint Genetics",
+   "changes": 12786
+  },
+  {
+   "month": "2026-10",
+   "submitter": "GeneDx",
+   "changes": 804
+  },
+  {
+   "month": "2026-11",
+   "submitter": "Ambry Genetics",
+   "changes": 1970
+  },
+  {
+   "month": "2026-11",
+   "submitter": "GeneDx",
+   "changes": 356
+  },
+  {
+   "month": "2026-11",
+   "submitter": "Juno Genomics, Hangzhou Juno Genomics, Inc",
+   "changes": 315
+  },
+  {
+   "month": "2026-11",
+   "submitter": "Myriad Genetics, Inc.",
+   "changes": 694
+  },
+  {
+   "month": "2026-11",
+   "submitter": "PreventionGenetics, part of Exact Sciences",
+   "changes": 3344
+  },
+  {
+   "month": "2026-12",
+   "submitter": "CeGaT Center for Human Genetics Tuebingen",
+   "changes": 575
+  }
+ ],
+ "mean": [
+  {
+   "method": "final model",
+   "all": 0.2746213612930767,
+   "evidence": 0.29985373234214685,
+   "n_evidence": 1161.7777777777778,
+   "bulk": 0.26833732767439206,
+   "n_bulk": 8397.111111111111,
+   "no new submission": 0.44155351556906886,
+   "n_no new submission": 853.1111111111111
+  },
+  {
+   "method": "boosted 35",
+   "all": 0.23733083173262287,
+   "evidence": 0.2703017846148849,
+   "n_evidence": 1161.7777777777778,
+   "bulk": 0.2194349781732584,
+   "n_bulk": 8397.111111111111,
+   "no new submission": 0.4731275767203885,
+   "n_no new submission": 853.1111111111111
+  },
+  {
+   "method": "logistic",
+   "all": 0.2279780064456822,
+   "evidence": 0.2670429185402176,
+   "n_evidence": 1161.7777777777778,
+   "bulk": 0.20756950677554153,
+   "n_bulk": 8397.111111111111,
+   "no new submission": 0.3789849990376552,
+   "n_no new submission": 853.1111111111111
+  },
+  {
+   "method": "label-only rate",
+   "all": 0.1520594878549502,
+   "evidence": 0.15596044359942765,
+   "n_evidence": 1161.7777777777778,
+   "bulk": 0.0680437328912062,
+   "n_bulk": 8397.111111111111,
+   "no new submission": 0.6177471807602968,
+   "n_no new submission": 853.1111111111111
+  },
+  {
+   "method": "no skill",
+   "all": 0.05000000000000001,
+   "evidence": 0.05,
+   "n_evidence": 1161.7777777777778,
+   "bulk": 0.05000000000000001,
+   "n_bulk": 8397.111111111111,
+   "no new submission": 0.05,
+   "n_no new submission": 853.1111111111111
+  }
+ ],
+ "per_origin": [
+  {
+   "origin": 37,
+   "method": "final model",
+   "all": 0.30124933936563114,
+   "evidence": 0.28871666797996226,
+   "n_evidence": 1615,
+   "bulk": 0.33227971709319115,
+   "n_bulk": 9760,
+   "no new submission": 0.15511892450879008,
+   "n_no new submission": 1934
+  },
+  {
+   "origin": 37,
+   "method": "boosted 35",
+   "all": 0.22195506799909837,
+   "evidence": 0.23343653250773994,
+   "n_evidence": 1615,
+   "bulk": 0.21762295081967212,
+   "n_bulk": 9760,
+   "no new submission": 0.23422957600827302,
+   "n_no new submission": 1934
+  },
+  {
+   "origin": 37,
+   "method": "logistic",
+   "all": 0.22907227376709483,
+   "evidence": 0.24152550049823354,
+   "n_evidence": 1615,
+   "bulk": 0.21789541068254284,
+   "n_bulk": 9760,
+   "no new submission": 0.2750775594622544,
+   "n_no new submission": 1934
+  },
+  {
+   "origin": 37,
+   "method": "label-only rate",
+   "all": 0.21951003580449077,
+   "evidence": 0.16606217484959396,
+   "n_evidence": 1615,
+   "bulk": 0.07995436658450134,
+   "n_bulk": 9760,
+   "no new submission": 0.968414703348056,
+   "n_no new submission": 1934
+  },
+  {
+   "origin": 37,
+   "method": "no skill",
+   "all": 0.05,
+   "evidence": 0.05,
+   "n_evidence": 1615,
+   "bulk": 0.05,
+   "n_bulk": 9760,
+   "no new submission": 0.05,
+   "n_no new submission": 1934
+  },
+  {
+   "origin": 38,
+   "method": "final model",
+   "all": 0.3010658067236214,
+   "evidence": 0.2803257031838392,
+   "n_evidence": 1214,
+   "bulk": 0.35689156132722977,
+   "n_bulk": 8665,
+   "no new submission": 0.06285714285714286,
+   "n_no new submission": 1925
+  },
+  {
+   "origin": 38,
+   "method": "boosted 35",
+   "all": 0.22125292006117164,
+   "evidence": 0.23902665546151622,
+   "n_evidence": 1214,
+   "bulk": 0.23560197445721748,
+   "n_bulk": 8665,
+   "no new submission": 0.14545454545454545,
+   "n_no new submission": 1925
+  },
+  {
+   "origin": 38,
+   "method": "logistic",
+   "all": 0.21469785921821197,
+   "evidence": 0.23282947568824183,
+   "n_evidence": 1214,
+   "bulk": 0.21213326246438943,
+   "n_bulk": 8665,
+   "no new submission": 0.21480718310250085,
+   "n_no new submission": 1925
+  },
+  {
+   "origin": 38,
+   "method": "label-only rate",
+   "all": 0.2353270623922312,
+   "evidence": 0.1360067349511136,
+   "n_evidence": 1214,
+   "bulk": 0.0873034721194198,
+   "n_bulk": 8665,
+   "no new submission": 0.96426175705583,
+   "n_no new submission": 1925
+  },
+  {
+   "origin": 38,
+   "method": "no skill",
+   "all": 0.05,
+   "evidence": 0.05000000000000001,
+   "n_evidence": 1214,
+   "bulk": 0.05,
+   "n_bulk": 8665,
+   "no new submission": 0.05,
+   "n_no new submission": 1925
+  },
+  {
+   "origin": 39,
+   "method": "final model",
+   "all": 0.21363738043871466,
+   "evidence": 0.26289109272719724,
+   "n_evidence": 1056,
+   "bulk": 0.2808406221768899,
+   "n_bulk": 2844,
+   "no new submission": 0.0567741935483871,
+   "n_no new submission": 1550
+  },
+  {
+   "origin": 39,
+   "method": "boosted 35",
+   "all": 0.20981152113804455,
+   "evidence": 0.2490530303030303,
+   "n_evidence": 1056,
+   "bulk": 0.22379493326383365,
+   "n_bulk": 2844,
+   "no new submission": 0.15741935483870967,
+   "n_no new submission": 1550
+  },
+  {
+   "origin": 39,
+   "method": "logistic",
+   "all": 0.19137614678899081,
+   "evidence": 0.22727272727272727,
+   "n_evidence": 1056,
+   "bulk": 0.21132208157524612,
+   "n_bulk": 2844,
+   "no new submission": 0.13032258064516128,
+   "n_no new submission": 1550
+  },
+  {
+   "origin": 39,
+   "method": "label-only rate",
+   "all": 0.3430258576283118,
+   "evidence": 0.11698430502656593,
+   "n_evidence": 1056,
+   "bulk": 0.09095961529917658,
+   "n_bulk": 2844,
+   "no new submission": 0.9595266787454111,
+   "n_no new submission": 1550
+  },
+  {
+   "origin": 39,
+   "method": "no skill",
+   "all": 0.05000000000000001,
+   "evidence": 0.05,
+   "n_evidence": 1056,
+   "bulk": 0.05,
+   "n_bulk": 2844,
+   "no new submission": 0.05000000000000001,
+   "n_no new submission": 1550
+  },
+  {
+   "origin": 40,
+   "method": "final model",
+   "all": 0.2731912729140329,
+   "evidence": 0.26984003207139085,
+   "n_evidence": 1340,
+   "bulk": 0.23861444169366214,
+   "n_bulk": 2027,
+   "no new submission": 0.8650793650793651,
+   "n_no new submission": 126
+  },
+  {
+   "origin": 40,
+   "method": "boosted 35",
+   "all": 0.25179965254377434,
+   "evidence": 0.26417910447761195,
+   "n_evidence": 1340,
+   "bulk": 0.20648060500019919,
+   "n_bulk": 2027,
+   "no new submission": 0.8492063492063492,
+   "n_no new submission": 126
+  },
+  {
+   "origin": 40,
+   "method": "logistic",
+   "all": 0.24080786822815065,
+   "evidence": 0.2671641791044776,
+   "n_evidence": 1340,
+   "bulk": 0.188525842980232,
+   "n_bulk": 2027,
+   "no new submission": 0.8015873015873016,
+   "n_no new submission": 126
+  },
+  {
+   "origin": 40,
+   "method": "label-only rate",
+   "all": 0.13807294577292548,
+   "evidence": 0.14145765385889697,
+   "n_evidence": 1340,
+   "bulk": 0.09437401768087846,
+   "n_bulk": 2027,
+   "no new submission": 0.8050746791648108,
+   "n_no new submission": 126
+  },
+  {
+   "origin": 40,
+   "method": "no skill",
+   "all": 0.05,
+   "evidence": 0.05,
+   "n_evidence": 1340,
+   "bulk": 0.05,
+   "n_bulk": 2027,
+   "no new submission": 0.05,
+   "n_no new submission": 126
+  },
+  {
+   "origin": 41,
+   "method": "final model",
+   "all": 0.27430103494233044,
+   "evidence": 0.30895575785847024,
+   "n_evidence": 1311,
+   "bulk": 0.20661912888688821,
+   "n_bulk": 1933,
+   "no new submission": 0.680952380952381,
+   "n_no new submission": 210
+  },
+  {
+   "origin": 41,
+   "method": "boosted 35",
+   "all": 0.281779220346636,
+   "evidence": 0.2952957387785205,
+   "n_evidence": 1311,
+   "bulk": 0.23390207632624954,
+   "n_bulk": 1933,
+   "no new submission": 0.638095238095238,
+   "n_no new submission": 210
+  },
+  {
+   "origin": 41,
+   "method": "logistic",
+   "all": 0.2649800955414013,
+   "evidence": 0.30739893211289093,
+   "n_evidence": 1311,
+   "bulk": 0.20936187273667875,
+   "n_bulk": 1933,
+   "no new submission": 0.5121178571428573,
+   "n_no new submission": 210
+  },
+  {
+   "origin": 41,
+   "method": "label-only rate",
+   "all": 0.13392264819843971,
+   "evidence": 0.15648992986176533,
+   "n_evidence": 1311,
+   "bulk": 0.07310882967807161,
+   "n_bulk": 1933,
+   "no new submission": 0.5528150526710666,
+   "n_no new submission": 210
+  },
+  {
+   "origin": 41,
+   "method": "no skill",
+   "all": 0.05,
+   "evidence": 0.049999999999999996,
+   "n_evidence": 1311,
+   "bulk": 0.05000000000000001,
+   "n_bulk": 1933,
+   "no new submission": 0.05000000000000001,
+   "n_no new submission": 210
+  },
+  {
+   "origin": 42,
+   "method": "final model",
+   "all": 0.28169626518732666,
+   "evidence": 0.32926938670075834,
+   "n_evidence": 1073,
+   "bulk": 0.20331272488567628,
+   "n_bulk": 1934,
+   "no new submission": 0.6954732510288066,
+   "n_no new submission": 243
+  },
+  {
+   "origin": 42,
+   "method": "boosted 35",
+   "all": 0.30488336245735415,
+   "evidence": 0.3010368180755692,
+   "n_evidence": 1073,
+   "bulk": 0.2553559576997493,
+   "n_bulk": 1934,
+   "no new submission": 0.7160493827160493,
+   "n_no new submission": 243
+  },
+  {
+   "origin": 42,
+   "method": "logistic",
+   "all": 0.27241848478976943,
+   "evidence": 0.315004659832246,
+   "n_evidence": 1073,
+   "bulk": 0.20959672986905412,
+   "n_bulk": 1934,
+   "no new submission": 0.5843621399176955,
+   "n_no new submission": 243
+  },
+  {
+   "origin": 42,
+   "method": "label-only rate",
+   "all": 0.14451067678883786,
+   "evidence": 0.1679977777533213,
+   "n_evidence": 1073,
+   "bulk": 0.07305291124208584,
+   "n_bulk": 1934,
+   "no new submission": 0.6095216201325732,
+   "n_no new submission": 243
+  },
+  {
+   "origin": 42,
+   "method": "no skill",
+   "all": 0.05,
+   "evidence": 0.05,
+   "n_evidence": 1073,
+   "bulk": 0.05000000000000001,
+   "n_bulk": 1934,
+   "no new submission": 0.05,
+   "n_no new submission": 243
+  },
+  {
+   "origin": 43,
+   "method": "final model",
+   "all": 0.2730520448961038,
+   "evidence": 0.3292195962133672,
+   "n_evidence": 925,
+   "bulk": 0.26492039338880496,
+   "n_bulk": 13547,
+   "no new submission": 0.39183673469387753,
+   "n_no new submission": 490
+  },
+  {
+   "origin": 43,
+   "method": "boosted 35",
+   "all": 0.22543777569843604,
+   "evidence": 0.2691891891891892,
+   "n_evidence": 925,
+   "bulk": 0.21598877980364656,
+   "n_bulk": 13547,
+   "no new submission": 0.40408163265306124,
+   "n_no new submission": 490
+  },
+  {
+   "origin": 43,
+   "method": "logistic",
+   "all": 0.22220708431648012,
+   "evidence": 0.28,
+   "n_evidence": 925,
+   "bulk": 0.21670202964074523,
+   "n_bulk": 13547,
+   "no new submission": 0.2653061224489796,
+   "n_no new submission": 490
+  },
+  {
+   "origin": 43,
+   "method": "label-only rate",
+   "all": 0.05121446671269583,
+   "evidence": 0.16034503158941474,
+   "n_evidence": 925,
+   "bulk": 0.038554104190644686,
+   "n_bulk": 13547,
+   "no new submission": 0.1952229536009855,
+   "n_no new submission": 490
+  },
+  {
+   "origin": 43,
+   "method": "no skill",
+   "all": 0.05000000000000001,
+   "evidence": 0.05,
+   "n_evidence": 925,
+   "bulk": 0.05,
+   "n_bulk": 13547,
+   "no new submission": 0.05,
+   "n_no new submission": 490
+  },
+  {
+   "origin": 44,
+   "method": "final model",
+   "all": 0.27195614770247634,
+   "evidence": 0.3176935728179677,
+   "n_evidence": 914,
+   "bulk": 0.26488288624418427,
+   "n_bulk": 17169,
+   "no new submission": 0.407392915426726,
+   "n_no new submission": 588
+  },
+  {
+   "origin": 44,
+   "method": "boosted 35",
+   "all": 0.20668416260510952,
+   "evidence": 0.2888402625820569,
+   "n_evidence": 914,
+   "bulk": 0.19436193138796667,
+   "n_bulk": 17169,
+   "no new submission": 0.4387755102040816,
+   "n_no new submission": 588
+  },
+  {
+   "origin": 44,
+   "method": "logistic",
+   "all": 0.20656065074545693,
+   "evidence": 0.2663177764801256,
+   "n_evidence": 914,
+   "bulk": 0.2006103711553143,
+   "n_bulk": 17169,
+   "no new submission": 0.28741496598639454,
+   "n_no new submission": 588
+  },
+  {
+   "origin": 44,
+   "method": "label-only rate",
+   "all": 0.050636680812241805,
+   "evidence": 0.18964242124861946,
+   "n_evidence": 914,
+   "bulk": 0.03680954736661911,
+   "n_bulk": 17169,
+   "no new submission": 0.23830131919497458,
+   "n_no new submission": 588
+  },
+  {
+   "origin": 44,
+   "method": "no skill",
+   "all": 0.05,
+   "evidence": 0.05,
+   "n_evidence": 914,
+   "bulk": 0.05,
+   "n_bulk": 17169,
+   "no new submission": 0.05,
+   "n_no new submission": 588
+  },
+  {
+   "origin": 45,
+   "method": "final model",
+   "all": 0.28144295946745257,
+   "evidence": 0.3117717815263683,
+   "n_evidence": 1008,
+   "bulk": 0.2666744733730018,
+   "n_bulk": 17695,
+   "no new submission": 0.6584967320261438,
+   "n_no new submission": 612
+  },
+  {
+   "origin": 45,
+   "method": "boosted 35",
+   "all": 0.21237380274398135,
+   "evidence": 0.2926587301587302,
+   "n_evidence": 1008,
+   "bulk": 0.19180559480079118,
+   "n_bulk": 17695,
+   "no new submission": 0.6748366013071896,
+   "n_no new submission": 612
+  },
+  {
+   "origin": 45,
+   "method": "logistic",
+   "all": 0.20968159461558375,
+   "evidence": 0.26587301587301587,
+   "n_evidence": 1008,
+   "bulk": 0.2019779598756711,
+   "n_bulk": 17695,
+   "no new submission": 0.33986928104575165,
+   "n_no new submission": 612
+  },
+  {
+   "origin": 45,
+   "method": "label-only rate",
+   "all": 0.05231501658437713,
+   "evidence": 0.1686579632555577,
+   "n_evidence": 1008,
+   "bulk": 0.038276731859458395,
+   "n_bulk": 17695,
+   "no new submission": 0.2665858629289637,
+   "n_no new submission": 612
+  },
+  {
+   "origin": 45,
+   "method": "no skill",
+   "all": 0.05,
+   "evidence": 0.049999999999999996,
+   "n_evidence": 1008,
+   "bulk": 0.05,
+   "n_bulk": 17695,
+   "no new submission": 0.049999999999999996,
+   "n_no new submission": 612
+  }
+ ]
+}
