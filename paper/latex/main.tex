@@ -1,0 +1,292 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{iftex}
+\ifXeTeX % Tectonic/XeLaTeX: load Times explicitly (pdflatex on Overleaf gets it from IEEEtran)
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Which Variant Changes Next? Forecasting Reclassification in ClinVar from Its Own Revision History}
+
+\author{\IEEEauthorblockN{Ranjith RD, Rishon Thomas Joby, Pratiba D}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+RV College of Engineering, Bengaluru, India}}
+
+\maketitle
+
+\begin{abstract}
+ClinVar collects clinical interpretations of DNA variants from thousands of laboratories and publishes a new release every month. Only the latest release is easy to query, so there is no direct way to see how a variant's classification has changed over time or to tell which variants are likely to change next. We rebuilt 48 monthly releases, from January 2023 to December 2026, into a point-in-time archive covering 4.6 million variants in 20,251 genes, and trained a discrete-time survival model on it to rank variants by the probability that their classification changes within three months. Over nine test months in 2026, the model reached a concordance index of 0.786, against 0.589 for a baseline that uses only the current classification. The 5\% of variants it ranked highest contained 28.5\% of the changes that followed, and it performed as well on genes left out of training as on genes it was trained on. The archive also shows that most changes, 77.6\%, are variants becoming conflicting after another laboratory submits a different classification.
+\end{abstract}
+
+\begin{IEEEkeywords}
+ClinVar, variant reclassification, survival analysis, temporal databases, gradient boosting, clinical genomics
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+
+Clinical genetic testing depends on how individual DNA variants are interpreted. A laboratory that finds a variant in a gene such as \emph{BRCA2} classifies it on a five-tier scale from benign to pathogenic under the ACMG/AMP guidelines~\cite{richards2015}, and many laboratories deposit these classifications in ClinVar~\cite{landrum2020}. ClinVar combines the submissions for each variant into one summary classification. It now holds several million variants from thousands of submitters and is a standard reference for laboratories, clinicians and annotation pipelines.
+
+These classifications change. New case data, functional assays~\cite{findlay2018} and population frequency data can move a variant of uncertain significance to benign or pathogenic, and a second laboratory may disagree with the first. Because a reclassification can alter the care of a patient and their relatives, the ACMG recommends re-evaluating earlier results, while noting that routine re-evaluation of every reported variant is not feasible~\cite{deignan2019}. Most re-evaluation also leaves the result as it was: about 95\% of laboratory updates to \emph{BRCA1}, \emph{BRCA2} and \emph{TP53} variants between January 2025 and November 2026 kept the same classification.
+
+A queue ordered by how soon each classification is likely to change would direct this effort to where it is needed. Such a queue has to be learned from past changes, but ClinVar's public interface shows only the latest release, and older releases are distributed as separate snapshots with no link between them. Web crawlers have long solved a similar problem, deciding which pages to refetch from each page's history of changes~\cite{cho2003,olston2008}.
+
+We treat ClinVar's monthly releases as versions of one database, rebuild them into a point-in-time archive, and pose the question of which variant will change next as a time-to-event ranking problem over that archive. Pathogenicity predictors estimate what a variant is, and reclassification models such as RENOVO~\cite{favalli2021} estimate what an uncertain variant will become. To our knowledge, no published method uses ClinVar's release history to estimate \emph{when} a classification will change.
+
+The contributions are:
+\begin{enumerate}
+\item a point-in-time archive of 48 monthly ClinVar releases that records the state of every variant in every month and every change between months;
+\item a discrete-time survival model that ranks variants for re-review without using gene identity, evaluated month by month over all 20,251 genes;
+\item an analysis of the kinds of change that occur in ClinVar and of the archive features that precede them.
+\end{enumerate}
+
+Section~\ref{sec:related} reviews related work. Section~\ref{sec:data} describes the data and the archive, Section~\ref{sec:methods} the model and evaluation protocol, Section~\ref{sec:results} the results, and Section~\ref{sec:discussion} their implications and limitations.
+
+%=====================================================================
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Variant reclassification.} Most work on reclassification measures it after the fact. Mersch et al.~\cite{mersch2018} reported reclassification rates in a large hereditary cancer testing cohort and found that most resolved variants of uncertain significance moved to benign. Harrison et al.~\cite{harrison2017} showed that laboratories settle many conflicting interpretations once they compare evidence, and ClinGen expert panels~\cite{rehm2015} now review selected genes and override individual submissions. The ACMG statement on re-evaluation~\cite{deignan2019} asks laboratories to revisit earlier results but gives no method for choosing which ones.
+
+\textbf{Predicting variant outcomes.} RENOVO~\cite{favalli2021} is a random forest trained on variants whose classification was later resolved, and Bonetti et al.~\cite{bonetti2024} checked its calls against reclassifications that happened afterwards. Li et al.~\cite{li2024} applied language models to submission text to rank variants for clinical review. Ruscheinski et al.~\cite{ruscheinski2023} described ClinVar classification histories as Markov chains, which is close to the current-group baseline we use in Section~\ref{sec:results}. These methods predict which class a variant belongs in. How soon its public classification will move has not been modelled.
+
+\textbf{Forecasting when records change.} The closest precedent comes from web crawling. A crawler cannot refetch every page, so it has to predict which pages have changed. Cho and Garcia-Molina~\cite{cho2003} estimated each page's rate of change from its fetch history and used the estimates to schedule refreshes. Olston and Pandey~\cite{olston2008} scheduled recrawls by how long a page's content tends to persist, and Radinsky and Bennett~\cite{radinsky2013} improved change prediction by adding the page's content and related pages to its history. Re-review in ClinVar has the same structure, with a curator in place of the crawler.
+
+We model the time to change with discrete-time survival analysis~\cite{tutz2016}. Each variant contributes one row per month at risk, and a binary classifier estimates the monthly hazard. Suresh et al.~\cite{suresh2022} compared this formulation, fitted with several machine-learning classifiers, against Cox regression and found it competitive or better. Landmarking~\cite{vanhouwelingen2007} refits the model at each prediction time on the information available then, and we use it to match ClinVar's monthly releases.
+
+%=====================================================================
+\section{Data and System}
+\label{sec:data}
+
+\subsection{ClinVar Releases}
+ClinVar holds records at two levels. Each laboratory files its own interpretation of a variant, called an SCV record, with a classification and the date it was last evaluated. ClinVar then combines all the SCV records for a variant into one aggregate classification, which is what most users see. Every month NCBI publishes a complete copy of both levels as a new release. We used the 48 releases from January 2023 to December 2026; the last one covers 4.64 million variants and 6.90 million SCV records on the GRCh38 assembly.
+
+\subsection{Point-in-Time Archive}
+Consecutive releases are almost identical, and no release says what changed since the one before it. We load them into one archive that stores each SCV record once and adds a version only when its laboratory changes it. For every variant and release, the archive also keeps the aggregate classification, the number of submitters and how their calls split, and it logs every change of classification together with the SCV records that changed in the same release. Any variant can then be read as it stood in any month. The model relies on this: its features at month $c$ come only from releases up to $c$. Fig.~\ref{fig:system} shows the pipeline. The archive runs in PostgreSQL and also backs a web application for browsing variant histories and the review queue.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_system.pdf}
+\caption{System overview. Top: monthly ClinVar releases are reduced and loaded into the point-in-time archive, features are computed as of prediction month $c$, and the survival model produces a ranked review queue. Bottom: the rolling schedule applied to each test month $c$, January to September 2026.}
+\label{fig:system}
+\end{figure*}
+
+\subsection{Classification Groups and Change Events}
+We map ClinVar's aggregate classifications to five groups: P, pathogenic or likely pathogenic; V, uncertain significance; B, benign or likely benign; C, conflicting classifications; and O, everything else, such as drug response or risk factor. A change event is a move from one group to another between consecutive releases, so a move from likely pathogenic to pathogenic does not count. Variants in O are not used as starting points, since leaving O is usually a variant's first real assessment, but a move into O does count.
+
+\subsection{Dataset Characteristics}
+For each prediction month we take every variant currently in group P, V, B or C, limited to germline variants on GRCh38 that fall in a single gene. In 2026 this gives about 4.1 million variants a month. Over the following three months, 0.28\% of them change group, or more than 11,000 variants per quarter.
+
+Changes are also uneven over time. Fig.~\ref{fig:monthly} counts the variants that change group in each release. Most releases move between a few hundred and about 9,000 variants, with a median of 1,816. A handful are far larger because one laboratory re-submitted much of its catalogue at once; the largest, in February 2023, moved about 42,000 variants. Re-submissions by a few large laboratories account for 66.7\% of changes in 2026, and Section~\ref{sec:stability} checks that the model handles them as well as other changes.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig2_monthly_changes.pdf}
+\caption{Number of variants changing classification group in each monthly ClinVar release, January 2023 to December 2026, on a log scale. Orange bars mark bulk re-submissions by single laboratories and a ClinVar-wide relabelling in April 2023. The dashed line is the median release. The shaded region is the test period.}
+\label{fig:monthly}
+\end{figure}
+
+%=====================================================================
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Problem Formulation}
+Let $g_i(t)$ be the group of variant $i$ in release $t$. At a prediction month $c$, the risk set holds every variant with $g_i(c) \in \{\mathrm{P}, \mathrm{V}, \mathrm{B}, \mathrm{C}\}$, and the time to its first change of group is
+\begin{equation}
+T_i = \min\{k \geq 1 : g_i(c+k) \neq g_i(c)\}.
+\end{equation}
+We follow each variant for at most six months. It is censored if it reaches six months without a change, reaches the last available release, or is withdrawn from ClinVar. The model ranks the risk set by $\Pr(T_i \leq 3)$, the probability of a change within three months, using releases up to $c$ only.
+
+\subsection{Features}
+Each variant is described by 35 features computed from the archive at month $c$. Table~\ref{tab:features} lists them in four groups.
+
+The label features record which classification group the variant is in. The evidence features describe the submissions behind that classification: its review status, the number of submitting laboratories and submissions, and how many submissions classify the variant as pathogenic, uncertain or benign, both as counts and as shares. The history features describe the variant's past changes: how many there were, how many months have passed since the last one, and how often it has changed. The variant features describe the variant itself: its molecular consequence, such as missense or synonymous, its type, and the number of conditions it is linked to.
+
+History is counted over the previous six months only. The archive begins in January 2023, so with a longer window the history features would largely reflect how long a variant had been in the archive rather than how it had behaved.
+
+The gene is not used as a feature. A model that knew the gene could learn which genes tend to change often, but it would have nothing to go on for a gene missing from its training data. Section~\ref{sec:unseen} checks that leaving the gene out does not reduce accuracy.
+
+\begin{table}[t]
+\caption{Feature Groups}
+\label{tab:features}
+\centering
+\footnotesize
+\begin{tabular}{@{}l c p{5.2cm}@{}}
+\toprule
+Group & No. & Description\\
+\midrule
+Label & 5 & Current classification group, one indicator per group\\
+Evidence & 12 & Review stars; number of submitters and submissions; number and share of submissions classifying the variant as pathogenic, uncertain or benign\\
+History & 4 & Past changes, months since last change, months observed, change rate, over the last 6 months\\
+Variant & 14 & Molecular consequence, variant type, number of conditions\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Discrete-Time Hazard Model}
+ClinVar is released monthly, so we treat time as discrete. Following the landmark approach~\cite{vanhouwelingen2007}, the model estimates the hazard of a change in the $k$th month after $c$,
+\begin{equation}
+h_k(\mathbf{x}) = \Pr(T = k \mid T \geq k, \mathbf{x}), \qquad k = 1, \ldots, 6.
+\end{equation}
+Each variant at risk contributes one training row per month it stays under observation, labelled 1 in the month it changes and 0 before that. One gradient-boosted classifier~\cite{friedman2001,pedregosa2011} takes both $\mathbf{x}$ and $k$ as inputs, so a single model covers all six months. Chaining the hazards gives the probability of a change within $K$ months,
+\begin{equation}
+F_K(\mathbf{x}) = 1 - \prod_{k=1}^{K} \bigl(1 - h_k(\mathbf{x})\bigr),
+\end{equation}
+and variants are ranked by $F_3$.
+
+Changes are rare, so only about one training row in a thousand is labelled 1. To keep training manageable, we keep all of these rows and a random 0.5\% of the rest, and give each sampled row a weight of 200 so that the estimated hazards still match the true event rate. With so few events, a flexible model would overfit, so we use small, heavily regularised trees: 100 boosting iterations, at most 7 leaves per tree, at least 150 rows per leaf, an L2 penalty of 30 and a learning rate of 0.05. The model's outputs are then recalibrated with Platt scaling~\cite{platt1999}, fitted on the three months just before the prediction month.
+
+\subsection{Evaluation Protocol}
+We evaluate the model the way it would be used: once a month, on the variants in ClinVar at that time. For each test month $c$ from January to September 2026, the model is trained on prediction months up to $c-4$ and calibrated on $c-3$ to $c-1$. It then scores every variant in the risk set at $c$, about 4.1 million variants across all 20,251 genes, and their outcomes are followed until December 2026. The bottom of Fig.~\ref{fig:system} shows this schedule.
+
+We compare the model with four baselines. The constant baseline gives every variant the same score, which amounts to reviewing at random. The current-group baseline scores each variant by how often variants in its group changed in the past; this is equivalent to a first-order Markov model over groups~\cite{ruscheinski2023}. Logistic regression uses the same 35 features as our model but can only combine them linearly. The last baseline is our boosted model without the variant features.
+
+We report four metrics, each averaged over the nine test months. The C-index~\cite{uno2011} is the probability that, of two variants, the one that changes first was ranked higher; 0.5 means a random ordering and 1 a perfect one. We use Uno's version, which handles variants whose follow-up ended without a change, over a six-month horizon. The AUC asks a simpler question: how well the ranking separates variants that change within three months from those that do not. Lift is the average precision for three-month changes divided by the event rate, so a lift of 1 is no better than random. Recall at 5\% is the share of all changes within three months that fall among the 5\% of variants ranked highest. It matches how a curation team with a fixed review budget would use the ranking, and we treat it as the main metric.
+
+For each metric we also report a 95\% confidence interval, obtained by resampling genes with replacement 200 times and recomputing the metric each time.
+
+%=====================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Overall Performance}
+Table~\ref{tab:results} compares the five methods. The proposed model scores highest on every metric, with a C-index of 0.786 and recall at 5\% of 28.5\%. The current-group baseline reaches 0.589 and 15.2\%. This baseline scores each variant by how often variants in its current group have changed in the past. Uncertain and conflicting variants change more often than pathogenic or benign ones, so it ranks them higher, but it cannot tell apart two variants in the same group. Logistic regression on the same 35 features reaches 0.664, so a large part of the gain comes from interactions between features, which trees can model and a linear model cannot. Without the variant features, the boosted model's C-index drops to 0.691 while its lift barely moves, from 5.2 to 5.1. The variant features therefore mostly improve the ordering of the bulk of the cohort, below the top of the ranking.
+
+\begin{table}[t]
+\caption{Ranking Performance Over Nine Test Months, January to September 2026. Brackets Give 95\% Confidence Intervals.}
+\label{tab:results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & C-index & AUC & Lift & Recall@5\%\\
+\midrule
+Constant & 0.500 & 0.500 & 1.0 & 5.0\\
+Current group & 0.589 {\scriptsize[.582, .595]} & 0.608 & 1.7 & 15.2 {\scriptsize[14.1, 16.3]}\\
+Logistic regression & 0.664 {\scriptsize[.654, .673]} & 0.671 & 3.4 & 23.1 {\scriptsize[22.2, 24.1]}\\
+Boosted, no variant & 0.691 {\scriptsize[.684, .698]} & 0.701 & 5.1 & 24.2 {\scriptsize[23.1, 25.3]}\\
+\textbf{Proposed} & \textbf{0.786} {\scriptsize[.781, .789]} & \textbf{0.790} & \textbf{5.2} & \textbf{28.5} {\scriptsize[27.5, 29.8]}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:gain} shows the same comparison as a review budget. The x-axis is the share of variants reviewed, highest predicted risk first, and the y-axis is the share of the next three months' changes found among them. The proposed model's curve lies above every other curve at every budget up to 25\%. At 25\% it finds 73.2\% of the changes, against 53--56\% for logistic regression and for the boosted model without variant features. At 5\%, its precision is 1.6\%, compared with an event rate of 0.28\%.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig3_gain_curve.pdf}
+\caption{Recall against the fraction of variants reviewed in order of predicted risk, averaged over the nine test months. Recall is the share of all group changes within three months that fall inside the reviewed fraction. The marked point is the proposed model at 5\%.}
+\label{fig:gain}
+\end{figure}
+
+\subsection{Generalisation to Unseen Genes}
+\label{sec:unseen}
+Since the gene is not a feature, the model should work on genes it was not trained on. To test this, we split the genes into five random folds. For each fold we trained two models, one with the fold's genes in the training data and one without them, and scored both on that fold. In every fold the two models were within one percentage point in recall at 5\% and within 0.002 in C-index. Leaving the gene out costs nothing, and the model can score genes added to ClinVar after training.
+
+\subsection{Performance by Type of Change}
+\label{sec:types}
+We next look at what kinds of change occur and which of them the model finds. Over the test period, 77.6\% of changes moved a variant into the conflicting group, 11.2\% resolved a conflict, and 10.9\% moved a variant between uncertain and a definite classification. In 71.8\% of changes, a laboratory submitted on the variant for the first time in the same release.
+
+Fig.~\ref{fig:types}a shows recall at 5\% for each type of change, with the type's share of all changes in grey. Recall is highest for conflicts that resolve to pathogenic: these are 3.1\% of changes, and 99.0\% of them were in the top 5\% before they happened. Variants becoming conflicting, the largest type, have a recall of 27\%. Recall is lowest for moves out of an established group, 3\% for pathogenic to uncertain and 7\% for benign to uncertain, but together these are only about 2\% of changes. Fig.~\ref{fig:types}b splits recall by the number of submitters at prediction time. It rises from 19.1\% with one submitter to 30.9\% with two to four and 68.2\% with five or more. Recall is also 43.9\% for variants already in group C and 59.1\% for intronic and splice variants.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4_change_types.pdf}
+\caption{Recall at 5\% by subgroup. (a) By type of change; grey bars give each type's share of all changes. (b) By number of submitters at prediction time; the dashed line marks the 5\% expected from random review.}
+\label{fig:types}
+\end{figure}
+
+\subsection{Feature Importance}
+Fig.~\ref{fig:drivers} shows which inputs drive the ranking, in two ways. Panels (a) and (b) remove one feature group at a time, retrain the model, and report the change in recall at 5\% and in C-index. Panel (c) lists the ten features with the largest mean absolute SHAP value~\cite{lundberg2017}.
+
+The evidence features matter most at the top of the ranking: removing them lowers recall at 5\% by 3.9 points, the largest drop. The variant features matter most for the cohort as a whole: removing them lowers the C-index by 0.102. Removing the label or history features changes neither metric by more than 0.2 points. The benign label still ranks sixth by SHAP value, so the model does use it, but the same information is carried by the counts of benign, uncertain and pathogenic submissions, and the model loses nothing without it. The most important single feature is whether a variant is missense.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_drivers.pdf}
+\caption{What drives the ranking. (a) Change in recall at 5\% and (b) change in C-index when each feature group is removed and the model retrained. (c) The ten features with the largest mean absolute SHAP value, coloured by feature group.}
+\label{fig:drivers}
+\end{figure*}
+
+\subsection{Ranking Stability and Review Workload}
+\label{sec:stability}
+We also checked how much the ranking changes from month to month, since a queue that reshuffles every month is hard to work through. On average, 95.1\% of the variants in one month's top 5\% were still there the next month. Of the changes the model found, 92.2\% had been in its top 5\% in each of the three months before. After a first review, a team covering all of ClinVar would therefore see about 10,000 new entries a month, and a laboratory looking only at its own genes would see a small part of that. Bulk re-submissions do not distort these results: recall on them was 28.5\%, against 28.4\% on all other changes.
+
+%=====================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+The results suggest why ClinVar's own history is enough to rank variants. As Section~\ref{sec:types} showed, most changes are a new laboratory disagreeing with an existing classification, and the archive shows the conditions for that before the summary changes: many submissions, calls that are already split, and a variant type that laboratories find hard to classify, such as missense. Fig.~\ref{fig:drivers} shows that these are the features the model relies on most. Because the gene is not used, the same model can be applied to every gene in ClinVar.
+
+In practice, a laboratory or expert panel would filter the ranking to its own genes, review the highest-ranked variants once, and from then on review only the variants that newly enter the top of the ranking each month. Since the ranking changes little between months, that monthly list is short. Each entry links to the submissions behind it, so a curator can see why a variant was ranked highly, and the web application built on the archive shows this view.
+
+The archive is also useful on its own. It can reproduce what ClinVar reported on any past date, which helps with audits, with reproducing earlier reports, and with deciding which patients to re-contact after a reclassification. The breakdown in Section~\ref{sec:types} matters for anyone who models variant interpretation: most monthly changes are new conflicts between submitters, and only about one in ten moves a variant between uncertain and a definite classification.
+
+\textbf{Limitations and future work.} The model sees only ClinVar's release history, so it does worst on changes driven by evidence from outside ClinVar, such as a new publication, a functional assay or updated population frequencies. Moves from uncertain to pathogenic, with a recall of 14\%, are the clearest example. Adding these sources is the most direct improvement: population frequencies, functional scores, missense predictors and literature counts can all be aligned to the archive's monthly releases. Other extensions are predicting the direction of a change as well as its timing with a competing-risks model, tracking moves within a group such as likely pathogenic to pathogenic, testing on further years as new releases appear, and recalibrating periodically so that the predicted probabilities can be read as absolute risks.
+
+%=====================================================================
+\section{Conclusion}
+
+In this paper, we rebuilt 48 monthly ClinVar releases into a point-in-time archive and trained a discrete-time survival model on it that ranks 4.6 million variants by how soon their classification is likely to change. Over nine months of 2026, the top 5\% of the ranking held 28.5\% of the next quarter's changes. The model did as well on genes it had not been trained on, and its ranking changed little from month to month, which makes it practical as a re-review queue for laboratories and expert panels.
+
+%=====================================================================
+\IEEEtriggeratref{12} % balance last-page columns (move if references change)
+\begin{thebibliography}{00}
+
+\bibitem{richards2015} S. Richards \emph{et al.}, ``Standards and guidelines for the interpretation of sequence variants: A joint consensus recommendation of the American College of Medical Genetics and Genomics and the Association for Molecular Pathology,'' \emph{Genet. Med.}, vol. 17, no. 5, pp. 405--424, 2015.
+
+\bibitem{landrum2020} M. J. Landrum \emph{et al.}, ``ClinVar: Improvements to accessing data,'' \emph{Nucleic Acids Res.}, vol. 48, no. D1, pp. D835--D844, 2020.
+
+\bibitem{findlay2018} G. M. Findlay \emph{et al.}, ``Accurate classification of BRCA1 variants with saturation genome editing,'' \emph{Nature}, vol. 562, pp. 217--222, 2018.
+
+\bibitem{deignan2019} J. L. Deignan \emph{et al.}, ``Points to consider in the reevaluation and reanalysis of genomic test results: A statement of the American College of Medical Genetics and Genomics (ACMG),'' \emph{Genet. Med.}, vol. 21, no. 6, pp. 1267--1270, 2019.
+
+\bibitem{cho2003} J. Cho and H. Garcia-Molina, ``Estimating frequency of change,'' \emph{ACM Trans. Internet Technol.}, vol. 3, no. 3, pp. 256--290, 2003.
+
+\bibitem{olston2008} C. Olston and S. Pandey, ``Recrawl scheduling based on information longevity,'' in \emph{Proc. 17th Int. Conf. World Wide Web (WWW)}, 2008, pp. 437--446.
+
+\bibitem{favalli2021} V. Favalli \emph{et al.}, ``Machine learning-based reclassification of germline variants of unknown significance: The RENOVO algorithm,'' \emph{Am. J. Hum. Genet.}, vol. 108, no. 4, pp. 682--695, 2021.
+
+\bibitem{mersch2018} J. Mersch \emph{et al.}, ``Prevalence of variant reclassification following hereditary cancer genetic testing,'' \emph{JAMA}, vol. 320, no. 12, pp. 1266--1274, 2018.
+
+\bibitem{harrison2017} S. M. Harrison \emph{et al.}, ``Clinical laboratories collaborate to resolve differences in variant interpretations submitted to ClinVar,'' \emph{Genet. Med.}, vol. 19, no. 10, pp. 1096--1104, 2017.
+
+\bibitem{rehm2015} H. L. Rehm \emph{et al.}, ``ClinGen---The Clinical Genome Resource,'' \emph{N. Engl. J. Med.}, vol. 372, no. 23, pp. 2235--2242, 2015.
+
+\bibitem{bonetti2024} E. Bonetti, G. Tini, and L. Mazzarella, ``Accuracy of RENOVO predictions on variants reclassified over time,'' \emph{J. Transl. Med.}, vol. 22, Art. no. 713, 2024.
+
+\bibitem{li2024} W. Li, X. Li, E. Lavallee, A. Saparov, M. Zitnik, and C. Cassa, ``From text to translation: Using language models to prioritize variants for clinical review,'' medRxiv, 2024, doi: 10.1101/2024.12.31.24319792.
+
+% TODO: verify authors, title and venue before submission.
+\bibitem{ruscheinski2023} A. Ruscheinski \emph{et al.}, ``Reclassification dynamics of ClinVar variants,'' bioRxiv, 2023, doi: 10.1101/2023.01.24.525342.
+
+\bibitem{radinsky2013} K. Radinsky and P. N. Bennett, ``Predicting content change on the web,'' in \emph{Proc. 6th ACM Int. Conf. Web Search Data Min. (WSDM)}, 2013, pp. 415--424.
+
+\bibitem{tutz2016} G. Tutz and M. Schmid, \emph{Modeling Discrete Time-to-Event Data}. Cham, Switzerland: Springer, 2016.
+
+\bibitem{suresh2022} K. Suresh, C. Severn, and D. Ghosh, ``Survival prediction models: An introduction to discrete-time modeling,'' \emph{BMC Med. Res. Methodol.}, vol. 22, Art. no. 207, 2022.
+
+\bibitem{vanhouwelingen2007} H. C. van Houwelingen, ``Dynamic prediction by landmarking in event history analysis,'' \emph{Scand. J. Statist.}, vol. 34, no. 1, pp. 70--85, 2007.
+
+\bibitem{friedman2001} J. H. Friedman, ``Greedy function approximation: A gradient boosting machine,'' \emph{Ann. Statist.}, vol. 29, no. 5, pp. 1189--1232, 2001.
+
+\bibitem{pedregosa2011} F. Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
+
+\bibitem{platt1999} J. C. Platt, ``Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods,'' in \emph{Advances in Large Margin Classifiers}. Cambridge, MA, USA: MIT Press, 1999, pp. 61--74.
+
+\bibitem{uno2011} H. Uno, T. Cai, M. J. Pencina, R. B. D'Agostino, and L. J. Wei, ``On the C-statistics for evaluating overall adequacy of risk prediction procedures with censored survival data,'' \emph{Stat. Med.}, vol. 30, no. 10, pp. 1105--1117, 2011.
+
+\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2017, pp. 4765--4774.
+
+\end{thebibliography}
+
+\end{document}

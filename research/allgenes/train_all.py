@@ -22,7 +22,10 @@ from fastc import uno_c
 warnings.filterwarnings('ignore')
 ROOT = Path(os.environ.get('ALLGENES_DATA', '/Volumes/SamsungSSD/kerykeion-allgenes'))
 BUILD, FEAT = ROOT / 'build', ROOT / 'build/features'
-REPORTS = ROOT / 'reports'; REPORTS.mkdir(exist_ok=True)
+REPORTS = ROOT / os.environ.get('ALLGENES_REPORTS', 'reports'); REPORTS.mkdir(exist_ok=True)
+# ALLGENES_EVAL=all: final runs train and score on every gene, development genes included.
+# Design choices still come from the development runs (2025 data only), so 2026 stays unseen for every gene.
+EVAL_ALL = os.environ.get('ALLGENES_EVAL') == 'all'
 COLUMNS = json.loads((FEAT / 'columns.json').read_text()) if (FEAT / 'columns.json').exists() else []
 MAX_MONTHS, P_NEG, WARMUP = 6, float(os.environ.get('P_NEG', '0.005')), 7
 CACHE = BUILD / f'pp_{P_NEG}'; CACHE.mkdir(parents=True, exist_ok=True)
@@ -283,7 +286,7 @@ def gene_folds(data, eval_genes, k=5):
 def main():
     cmd = sys.argv[1]; data = Data()
     if cmd == 'cache': return build_cache(data)
-    devset = dev_genes(data); in_dev = np.isin(data.gene, list(devset)) & (data.gene > 0); in_eval = ~in_dev & (data.gene > 0)
+    devset = dev_genes(data); in_dev = np.isin(data.gene, list(devset)) & (data.gene > 0); in_eval = (data.gene > 0) if EVAL_ALL else (~in_dev & (data.gene > 0))
     if cmd == 'devgenes': return
     name = sys.argv[2]
     if cmd == 'dev':

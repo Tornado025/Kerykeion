@@ -89,7 +89,8 @@ class Prepared:
 
 def table1(reps=200):
     data = T.Data(); methods = table1_methods(); rng = np.random.default_rng(11)
-    genes = np.unique(data.gene[np.isin(data.gene, list(set(np.unique(data.gene)) - T.dev_genes(data))) & (data.gene > 0)])
+    held_out = set() if T.EVAL_ALL else T.dev_genes(data)
+    genes = np.unique(data.gene[np.isin(data.gene, list(set(np.unique(data.gene)) - held_out)) & (data.gene > 0)])
     draws = [np.bincount(rng.integers(0, len(genes), len(genes)), minlength=len(genes)).astype(float) for _ in range(reps)]
     gidx = pd.Series(np.arange(len(genes)), index=genes)
     rows = []
@@ -134,7 +135,7 @@ def fig1():
 
 # ------------------------------------------------------------------ figure 2
 def fig2():
-    data = T.Data(); dev = T.dev_genes(data); ok = ~np.isin(data.gene, list(dev)) & (data.gene > 0)
+    data = T.Data(); dev = set() if T.EVAL_ALL else T.dev_genes(data); ok = ~np.isin(data.gene, list(dev)) & (data.gene > 0)
     fig, ax = plt.subplots(figsize=(4.2, 3.2)); names = {0: 'Pathogenic', 1: 'Uncertain', 2: 'Benign', 3: 'Conflicting'}
     colors = {1: BLUE, 3: ORANGE, 2: AQUA, 0: VIOLET}; summary = {}
     for g in (1, 3, 2, 0):
@@ -177,7 +178,7 @@ def fig4(sample=60000):
     import shap
     base = {r['method']: r for r in json.loads((T.REPORTS / 'final_table1.json').read_text())['mean']}[table1_methods()[-1]]
     abl = json.loads((T.REPORTS / 'final_ablation.json').read_text())['mean']
-    data = T.Data(); dev = T.dev_genes(data); ok = ~np.isin(data.gene, list(dev)) & (data.gene > 0)
+    data = T.Data(); dev = set() if T.EVAL_ALL else T.dev_genes(data); ok = ~np.isin(data.gene, list(dev)) & (data.gene > 0)
     cols, label = T.selected_features(); c = T.FINAL_TEST[-1]
     m = T.Hazard('boosted', cols).fit(c, ok); rows, x = data.matrix(c); x = x[ok[rows]]
     rng = np.random.default_rng(3); pick = rng.choice(len(x), min(sample, len(x)), replace=False)
