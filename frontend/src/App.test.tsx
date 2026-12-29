@@ -227,6 +227,14 @@ it('shows measured held-out results on Model checks',async()=>{
  expect(screen.getByText('Too little follow-up')).toBeVisible();
  expect(screen.getByText('Needs 3 months of follow-up')).toBeVisible();
 });
+it('shows the paper results and figures even when this app has no timing evaluation',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async(url:string)=>json(url==='/api/releases'?releases:{ready:false,comparisons:[]})));
+ render(<MemoryRouter initialEntries={['/model-checks.html']}><App/></MemoryRouter>);
+ expect(await screen.findByRole('heading',{name:'Research results: all genes'})).toBeVisible();
+ expect(screen.getByText('0.786 (0.781–0.789)')).toBeVisible();
+ expect(screen.getAllByRole('figure')).toHaveLength(5);
+ expect(await screen.findByText('Timing evaluation is not available yet.')).toBeVisible();
+});
 it('redirects the old page addresses to the renamed pages',async()=>{
  vi.stubGlobal('fetch',vi.fn(async(url:string)=>json(url==='/api/releases'?releases:{ready:false,comparisons:[]})));
  render(<MemoryRouter initialEntries={['/benchmark.html']}><App/></MemoryRouter>);
