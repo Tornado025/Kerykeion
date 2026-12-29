@@ -227,3 +227,10 @@ summary { min-height:44px; padding-block:12px; overflow-wrap:anywhere; }
 .filter-row { flex-wrap:wrap; row-gap:4px; }
 .outlook-bar-month { white-space:nowrap; }
 @media (max-width:600px){ .outlook-bar-month,.outlook-bar-value { font-size:11px; } }
+h3 { margin:32px 0 12px; font-size:15px; font-weight:600; }
+.paper-figure { margin:24px 0; }
+.paper-figure img { display:block; width:100%; height:auto; }
+.paper-figure.small img { max-width:560px; }
+.paper-figure figcaption { margin-top:10px; color:var(--grey); font-size:14px; line-height:1.6; }
+.paper-best td { font-weight:600; }
+.app-results { margin-top:56px; padding-top:32px; border-top:1px solid var(--grey-line); }

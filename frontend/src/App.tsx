@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useSearchParams } from "react-router-dom"
 import { useResource } from "./api"
 import { AccountMenu, PrivacyHelp } from "./Auth"
+import { PaperResults } from "./PaperResults"
 import type {
 	Release,
 	Gene,
@@ -2023,10 +2024,13 @@ function TimingChecksPage() {
 		<>
 			<h1>How well do we predict the next change?</h1>
 			<p className="lead">
-				Two different questions: which variants change sooner, and how close is the estimated month?
+				First the research results on all genes, then the model running in this app, which covers three genes.
 			</p>
+			<PaperResults />
+			<h2 className="app-results">This app's model: BRCA1, BRCA2 and TP53</h2>
 			<p>
-				The model predicts time until the first future change, using earlier archive history. Cases whose
+				A separate, smaller test of the forecasts shown in this app. Its numbers are not comparable with the
+				all-gene results above. The model predicts time until the first future change, using earlier archive history. Cases whose
 				follow-up ends without a change are kept as unknown event times, not labelled “never changes”.
 			</p>
 			{r.loading ? (
@@ -2040,8 +2044,7 @@ function TimingChecksPage() {
 			) : (
 				<>
 					<p className="scope-notice" role="note">
-						Global evaluation · May–October 2026. This report is independent of the data snapshot selected
-						elsewhere.
+						Three genes · May–October 2026. This report is independent of the data snapshot selected elsewhere.
 					</p>
 					<h2>Later-month tests</h2>
 					<p className="subtle">
